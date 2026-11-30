@@ -20,9 +20,9 @@ Aquesta unitat treballa el **RA4** del mòdul *Sistemes Informàtics* (0483): **
 | a) S'han configurat comptes d'usuari locals i grups. | Apartats 1 i 2 |
 | b) S'ha assegurat l'accés al sistema mitjançant l'ús de directives de compte i directives de contrasenyes. | Apartat 4 |
 | c) S'han identificat, arrancat i aturat serveis i processos. | Apartat 5 |
-| d) S'ha protegit l'accés a la informació mitjançant l'ús de permisos locals i llistes de control d'accés. | Apartats 1 i 3 |
+| d) S'ha protegit l'accés a la informació mitjançant l'ús de permisos locals i llistes de control d'accés. | Apartats 1, 3 i 3.1 |
 | e) S'han utilitzat ordres per a fer les tasques bàsiques de configuració i administració del sistema. | Tots els apartats |
-| f) S'ha monitorat el sistema. | Apartat 5 |
+| f) S'ha monitorat el sistema. | Apartats 5 i 5.1 |
 | g) S'han instal·lat i avaluat utilitats per al manteniment i l'optimització del sistema. | Apartat 5 |
 | h) S'han avaluat les necessitats del sistema informàtic en relació amb el desenvolupament d'aplicacions. | Apartat 5 (pràctica guiada) |
 
@@ -35,8 +35,10 @@ Aquesta unitat treballa el **RA4** del mòdul *Sistemes Informàtics* (0483): **
 | [2.1 Pràctica: instal·lar Windows Server]({{< relref "/U04/U04.03-Practica-Windows-Server-VAL.md" >}}) | Instal·lació guiada de Windows Server 2025 en una màquina virtual de VirtualBox. |
 | [2.2 Pràctica: Active Directory]({{< relref "/U04/U04.04-Practica-Active-Directory-VAL.md" >}}) | Instal·lació del rol d'Active Directory i gestió d'usuaris i grups del domini. |
 | [3. Permisos bàsics amb NTFS]({{< relref "/U04/U04.05-Permisos-NTFS-VAL.md" >}}) | Permisos de fitxers i carpetes en Windows, herència i permisos efectius. |
-| [4. Directives de contrasenyes]({{< relref "/U04/U04.06-Directivas-Contrasenas-VAL.md" >}}) | Longitud, caducitat i bloqueig de comptes en Linux i en Windows. |
-| [5. Gestió de processos en Linux]({{< relref "/U04/U04.07-Procesos-Linux-VAL.md" >}}) | Identificar i visualitzar processos, monitorar el sistema, finalitzar processos i gestionar serveis. |
+| [3.1 Pràctica: compartir fitxers en xarxa]({{< relref "/U04/U04.06-Practica-Compartir-Red-VAL.md" >}}) | Compartir una carpeta de Windows Server i accedir-hi des de Windows 11, combinant permisos de xarxa i NTFS. |
+| [4. Directives de contrasenyes]({{< relref "/U04/U04.07-Directivas-Contrasenas-VAL.md" >}}) | Longitud, caducitat i bloqueig de comptes en Linux i en Windows. |
+| [5. Gestió de processos en Linux]({{< relref "/U04/U04.08-Procesos-Linux-VAL.md" >}}) | Identificar i visualitzar processos, monitorar el sistema, finalitzar processos i gestionar serveis. |
+| [5.1 Pràctica: visualitzar registres]({{< relref "/U04/U04.09-Practica-Registros-VAL.md" >}}) | Consultar els registres del sistema amb `journalctl` en Linux i amb el Visor d'esdeveniments en Windows. |
 
 ## Entorn de pràctiques
 
@@ -44,9 +46,9 @@ Totes les pràctiques es fan en **màquines virtuals** (Unitat 2). Abans de come
 
 | Màquina virtual | Apartats |
 | --- | --- |
-| **Ubuntu 26.04 LTS** (escriptori) | 1, 4 i 5 |
-| **Windows 11 Pro o Education** | 2, 3 i 4 |
-| **Windows Server 2025** (s'instal·la en la pràctica 2.1) | 2.1, 2.2 i 4 |
+| **Ubuntu 26.04 LTS** (escriptori) | 1, 4, 5 i 5.1 |
+| **Windows 11 Pro o Education** | 2, 3, 3.1, 4 i 5.1 |
+| **Windows Server 2025** (s'instal·la en la pràctica 2.1) | 2.1, 2.2, 3.1 i 4 |
 
 > [!WARNING]
 > L'edició **Windows 11 Home** no inclou algunes eines que s'utilitzen en aquesta unitat, com *Usuaris i grups locals* (`lusrmgr.msc`) o la *Directiva de seguretat local* (`secpol.msc`). Utilitza una màquina virtual amb l'edició Pro o Education.
