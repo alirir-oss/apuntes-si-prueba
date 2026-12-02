@@ -40,9 +40,10 @@ Esta unidad trabaja el **RA5** del módulo *Sistemas Informáticos* (0483): **in
 | [10. IPv6]({{< relref "/U05/U05.10-IPv6-CAS.md" >}}) | Representación y abreviatura, prefijos, subredes, tipos de direcciones y EUI-64. |
 | [11. Ejercicios de IPv6]({{< relref "/U05/U05.11-Ejercicios-IPv6-CAS.md" >}}) | Abreviar y expandir, prefijos de red, EUI-64 y subnetting en IPv6. |
 | [12. Herramientas, puertos y protocolos]({{< relref "/U05/U05.12-Herramientas-Puertos-Protocolos-CAS.md" >}}) | Resumen de las órdenes de diagnóstico básicas, los puertos y los principales protocolos. |
+| [13. Calculadora y autoevaluación]({{< relref "/U05/U05.13-Calculadora-CAS.md" >}}) | Calculadora de rangos, subnetting, VLSM, supernetting e IPv6, con ejercicios aleatorios que se corrigen solos. |
 
 > [!TIP]
-> Los apartados 4 a 11 son, sobre todo, **cálculo**. Practica con papel y lápiz como en el examen y comprueba tus resultados con `ipcalc` (Linux) o con el módulo `ipaddress` de Python.
+> Los apartados 4 a 11 son, sobre todo, **cálculo**. Practica con papel y lápiz como en el examen y comprueba tus resultados con `ipcalc` (Linux) o con el módulo `ipaddress` de Python. Para practicar con ejercicios que se corrigen solos, usa la [calculadora y autoevaluación]({{< relref "/U05/U05.13-Calculadora-CAS.md" >}}).
 
 ## Entorno de prácticas
 
