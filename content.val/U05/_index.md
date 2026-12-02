@@ -40,9 +40,10 @@ Aquesta unitat treballa el **RA5** del mòdul *Sistemes Informàtics* (0483): **
 | [10. IPv6]({{< relref "/U05/U05.10-IPv6-VAL.md" >}}) | Representació i abreviatura, prefixos, subxarxes, tipus d'adreces i EUI-64. |
 | [11. Exercicis d'IPv6]({{< relref "/U05/U05.11-Ejercicios-IPv6-VAL.md" >}}) | Abreujar i expandir, prefixos de xarxa, EUI-64 i *subnetting* en IPv6. |
 | [12. Eines, ports i protocols]({{< relref "/U05/U05.12-Herramientas-Puertos-Protocolos-VAL.md" >}}) | Resum de les ordres de diagnòstic bàsiques, els ports i els principals protocols. |
+| [13. Calculadora i autoavaluació]({{< relref "/U05/U05.13-Calculadora-VAL.md" >}}) | Calculadora de rangs, subnetting, VLSM, supernetting i IPv6, amb exercicis aleatoris que es corregixen sols. |
 
 > [!TIP]
-> Els apartats 4 a 11 són, sobretot, **càlcul**. Practica amb paper i llapis com en l'examen i comprova els teus resultats amb `ipcalc` (Linux) o amb el mòdul `ipaddress` de Python.
+> Els apartats 4 a 11 són, sobretot, **càlcul**. Practica amb paper i llapis com en l'examen i comprova els teus resultats amb `ipcalc` (Linux) o amb el mòdul `ipaddress` de Python. Per a practicar amb exercicis que es corregixen sols, utilitza la [calculadora i autoavaluació]({{< relref "/U05/U05.13-Calculadora-VAL.md" >}}).
 
 ## Entorn de pràctiques
 

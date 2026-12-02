@@ -1,0 +1,10 @@
+{{- /*
+  Calculadora y autoevaluación de redes (Unidad 5).
+  El código está en static/js/netcalc.js y el estilo en static/css/netcalc.css;
+  el idioma de la interfaz se toma del idioma de la página (es / val).
+*/ -}}
+<link rel="stylesheet" href="{{ "css/netcalc.css" | relURL }}">
+<div class="netcalc" data-lang="{{ .Page.Language.Lang }}">
+  <noscript>{{ if eq .Page.Language.Lang "val" }}Cal activar JavaScript per a utilitzar la calculadora.{{ else }}Es necesario activar JavaScript para usar la calculadora.{{ end }}</noscript>
+</div>
+<script defer src="{{ "js/netcalc.js" | relURL }}"></script>
