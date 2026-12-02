@@ -81,7 +81,7 @@ VBoxManage natnetwork add --netname RedServicios --network "192.168.100.0/24" --
 
 ### Connectar-se al servidor per SSH
 
-Treballaràs en el servidor **des del client**, per SSH (ho vas veure en la [Unitat 5]({{< relref "/U05/U05.10-Puertos-Protocolos-VAL.md" >}})). Així pots copiar i apegar ordres i fitxers de configuració. Si en instal·lar Ubuntu Server no vas marcar *Install OpenSSH server*, instal·la'l des de la consola del servidor:
+Treballaràs en el servidor **des del client**, per SSH (ho vas veure en la [Unitat 5]({{< relref "/U05/U05.12-Herramientas-Puertos-Protocolos-VAL.md" >}})). Així pots copiar i apegar ordres i fitxers de configuració. Si en instal·lar Ubuntu Server no vas marcar *Install OpenSSH server*, instal·la'l des de la consola del servidor:
 
 ```bash
 sudo apt update && sudo apt install openssh-server   # Instal·la el servidor SSH
