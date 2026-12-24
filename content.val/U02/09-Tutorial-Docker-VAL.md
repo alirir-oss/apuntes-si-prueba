@@ -42,22 +42,22 @@ docker run -e POSTGRES_PASSWORD=password postgres
 
 ```bash
 # descarrega i executa una imatge de Docker
-docker run 
+docker run <imatge>
 # descarrega només la imatge de Docker
-docker pull
+docker pull <imatge>
 # llistar totes les imatges descarregades en la màquina
 docker images
 # mostrar els contenidors en execució o el llistat dels antics
 docker ps
 docker ps -a
-# Arrencar una imatge de Docker aturada
+# Arranca un contenidor parat
 docker start <docker_id>
 # Veure els registres (logs) d'un contenidor
 docker logs <docker_id>
 # Per a veure com s'actualitzen els registres
 docker logs -f <docker_id>
 # Executar una ordre dins d'un contenidor que està en execució
-docker exec <docker_id>
+docker exec <docker_id> <ordre>
 ## Exemple: Generem una sessió interactiva amb un terminal i llancem un shell sh
 docker exec -it <docker_id> sh
 # Aturar un contenidor
@@ -70,20 +70,22 @@ docker run -d <imatge>
 
 Crearem la imatge d'una aplicació d'exemple feta amb Node.js. Primer, descarrega el codi:
 
-[https://github.com/pablokbs/peladonerd/tree/master/docker/12/app](https://github.com/pablokbs/peladonerd/tree/master/docker/12/app)
+[https://github.com/docker/getting-started-app](https://github.com/docker/getting-started-app)
+
+Pots baixar-lo amb `git clone https://github.com/docker/getting-started-app.git` o amb el botó **Code → Download ZIP** de la pàgina.
 
 Dins de la carpeta del codi, crea un fitxer anomenat `Dockerfile` (sense extensió).
 
 Tots els Dockerfile comencen amb `FROM`, que indica la imatge de la qual es partix:
 
 ```
-FROM node:12.22.1-alpine3.11
+FROM node:26-alpine
 
 WORKDIR /app
 COPY . .
-RUN yarn install --production
+RUN npm install --omit=dev
 
-CMD ["node", "/app/src/index.js"]
+CMD ["node", "src/index.js"]
 ```
 
 Per al **FROM**, busca en Docker Hub una imatge que ja tinga el que necessita la teua aplicació, en aquest cas Node.js. Indica sempre l'**etiqueta** (*tag*), el que va darrere dels dos punts: així fixes la versió i la imatge continuarà funcionant igual d'ací a un any. Moltes imatges tenen una variant basada en **Alpine**, una distribució de Linux molt xicoteta que ocupa poc espai.
@@ -92,7 +94,7 @@ Per al **FROM**, busca en Docker Hub una imatge que ja tinga el que necessita la
 
 **COPY** copia fitxers del teu equip a la imatge. El primer punt és l'origen (la carpeta des de la qual construïxes la imatge) i el segon, la destinació (el directori que has indicat en `WORKDIR`).
 
-**RUN** executa una ordre mentre es construïx la imatge. En aquest cas, instal·la les biblioteques que necessita l'aplicació.
+**RUN** executa una ordre mentre es construïx la imatge. En aquest cas, instal·la les biblioteques que necessita l'aplicació. `npm` és el gestor de paquets de Node.js i `--omit=dev` evita instal·lar les que només s'utilitzen durant el desenvolupament.
 
 **CMD** indica què s'executa en arrancar el contenidor. En aquest cas, el fitxer `index.js` de la carpeta `src`.
 
@@ -123,22 +125,28 @@ docker run -dp 3000:3000 <nom_imatge>
 El que es guarda dins d'un contenidor es perd quan aquest s'esborra. Per a conservar-ho, es connecta una carpeta del teu equip amb una carpeta del contenidor: tot el que l'aplicació hi escriga quedarà guardat en el teu equip.
 
 ```
-docker run -d -v <ruta local de persistència de dades>:<ruta interna del contenidor>
-        -p 3000:3000 <nom_imatge>
+docker run -d -p 3000:3000 \
+  -v <carpeta_de_l_equip>:<carpeta_del_contenidor> \
+  <nom_imatge>
 ```
+
+La barra `\` del final indica que l'ordre continua en la línia següent. Ha de ser l'últim caràcter de la línia, sense espais darrere. En PowerShell s'utilitza l'accent greu (`` ` ``) o s'escriu tot en una línia.
+
+L'aplicació d'exemple guarda les seues dades en `/etc/todos`.
 
 També es pot connectar la carpeta del codi. Així pots modificar l'aplicació sense construir la imatge de nou cada vegada:
 
 ```
-#Exemple
-sudo docker run -d -v /home/usuario/cursos/curso-docker/app/etc/:/etc/todos 
-                -p 3000:3000 
-                -v /home/usuario/cursos/curso-docker/app/src:/app/src primera_imagen
+# Exemple: una carpeta per a les dades i una altra per al codi
+docker run -d -p 3000:3000 \
+  -v /home/usuario/getting-started-app/dades:/etc/todos \
+  -v /home/usuario/getting-started-app/src:/app/src \
+  <nom_imatge>
 ```
 
 En Windows, les rutes s'escriuen d'una altra manera:
 ```powershell
-docker run -d -v C:\Users\Usuario\Downloads\tutorial-docker\app\etc:/etc/todos -p 3000:3000 -v C:\Users\Usuario\Downloads\tutorial-docker\app\src:/app/src tutorial
+docker run -d -p 3000:3000 -v C:\Users\Usuario\getting-started-app\dades:/etc/todos -v C:\Users\Usuario\getting-started-app\src:/app/src <nom_imatge>
 ```
 
 Amb aquest exemple, qualsevol canvi que faces en la carpeta `src` del teu equip apareix també dins del contenidor. Segons l'aplicació, potser l'hages de reiniciar per a veure'l.
@@ -173,68 +181,78 @@ docker network create <nom_xarxa>
 
 En arrancar un contenidor se li pot indicar la xarxa i un **àlies**, que és el nom amb què el trobaran els altres. Així no cal saber la seua adreça IP.
 
-```
-docker run -d
-        --network <nom_xarxa> --network-alias <alies_xarxa>
-        -v <volum_local>:<volum:contenidor>
-        -e MYSQL_ROOT_PASSWORD=secret
-        -e MYSQL_DATABASE=todos
-        mysql:5.7
-# La resta de paràmetres que es mostren són un exemple per a llançar una base de dades SQL
-```
+Primer s'arranca la base de dades, MySQL, amb l'àlies `mysql`:
 
 ```
-# Un altre contenidor que es pot llançar en aquest exemple és el següent
+docker run -d \
+  --network <nom_xarxa> --network-alias mysql \
+  -v todo-mysql-data:/var/lib/mysql \
+  -e MYSQL_ROOT_PASSWORD=secret \
+  -e MYSQL_DATABASE=todos \
+  mysql:9.7
+```
+
+- **`-v todo-mysql-data:/var/lib/mysql`**: guarda les dades en un volum anomenat `todo-mysql-data`.
+- **`MYSQL_ROOT_PASSWORD`**: la contrasenya de l'administrador de la base de dades.
+- **`MYSQL_DATABASE`**: la base de dades que es crea en arrancar per primera vegada.
+
+Després s'arranca l'aplicació en la mateixa xarxa. En `MYSQL_HOST` s'escriu l'àlies de la base de dades:
+
+```
+docker run -dp 3000:3000 \
+  --network <nom_xarxa> \
+  -e MYSQL_HOST=mysql \
+  -e MYSQL_USER=root \
+  -e MYSQL_PASSWORD=secret \
+  -e MYSQL_DB=todos \
+  <nom_imatge>
+```
+
+MySQL tarda un poc a estar a punt la primera vegada. Si l'aplicació es para, espera mig minut i arranca-la de nou amb `docker start`.
+
+> Les contrasenyes d'aquests exemples (`secret`) només servixen per a practicar.
+
+Per a comprovar que els contenidors es veuen entre ells, es pot utilitzar `nicolaka/netshoot`, una imatge amb eines de xarxa. Dins d'ella, `dig mysql` mostra l'adreça IP de la base de dades:
+
+```
 docker run -it --network <nom_xarxa> nicolaka/netshoot
-# Aquest contenidor ens permet fer proves d'interconnexió dins de la xarxa
-```
-
-```
-# Per a connectar una aplicació a la base de dades que hem creat abans es pot fer així
-docker run -dp 3000:3000
-          --network <nom_xarxa>
-          -e MYSQL_HOST=mysql
-          -e MYSQL_USER=root
-          -e MYSQL_PASSWORD=secret
-          -e MYSQL_DB=todos
-          <nom_imatge:versio>
 ```
 
 ## Docker Compose
 
-Escriure ordres tan llargues cada vegada és incòmode i és fàcil equivocar-se. Amb **Docker Compose** es descriu tot en un fitxer anomenat `docker-compose.yml`. Els contenidors del mateix fitxer es connecten automàticament a la mateixa xarxa.
+Escriure ordres tan llargues cada vegada és incòmode i és fàcil equivocar-se. Amb **Docker Compose** es descriu tot en un fitxer anomenat `compose.yaml`. Els contenidors del mateix fitxer es connecten automàticament a la mateixa xarxa.
 
-```
-# Versió de la sintaxi de docker-compose
-version: "3.7"
-
+```yaml
 services:
-
-#docker run -dp 3000:3000 --network todo-app -e MYSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=secret -e MYSQL_DB=todos getting-started:v2
-
   app:
-    image: pablokbs/getting-started:v2
+    build: .                       # Construïx la imatge amb el Dockerfile d'aquesta carpeta
     ports:
-      - 3000:3000
+      - "3000:3000"
     environment:
-      MYSQL_HOST: mysql
+      MYSQL_HOST: mysql            # Nom del servei de la base de dades
       MYSQL_USER: root
       MYSQL_PASSWORD: secret
       MYSQL_DB: todos
-  
-# docker run -d     --network todo-app --network-alias mysql     -v todo-mysql-data:/var/lib/mysql     -e MYSQL_ROOT_PASSWORD=secret     -e MYSQL_DATABASE=todos     mysql:5.7
+    depends_on:
+      - mysql                      # Arranca primer la base de dades
+    restart: on-failure            # Si falla, torna a arrancar
 
   mysql:
-    image: mysql:5.7
+    image: mysql:9.7
     volumes:
-      - ./todo-mysql-data:/var/lib/mysql
+      - todo-mysql-data:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: secret
       MYSQL_DATABASE: todos
+
+volumes:
+  todo-mysql-data:
 ```
 
-Amb el fitxer ja escrit, tot s'arranca amb una sola ordre:
+Aquest fitxer fa el mateix que les dues ordres `docker run` anteriors. Cada servei troba els altres pel seu nom, així que no cal crear la xarxa ni l'àlies. MySQL tarda un poc a estar a punt la primera vegada: si l'aplicació falla mentrestant, `restart: on-failure` la torna a arrancar.
+
+Guarda'l en la mateixa carpeta que el Dockerfile. Si tens en marxa els contenidors anteriors, para'ls abans, perquè utilitzen el mateix port. Després, tot s'arranca amb una sola ordre:
 
 ```
-docker-compose up -d
+docker compose up -d
 ```

@@ -42,9 +42,9 @@ docker run -e POSTGRES_PASSWORD=password postgres
 
 ```bash
 # Descarga y ejecuta una imagen de Docker
-docker run 
+docker run <imagen>
 # Descarga solo la imagen de Docker
-docker pull
+docker pull <imagen>
 # Muestra todas las imágenes descargadas en la máquina
 docker images
 # mostrar los contenedores corriendo o el listado de los antiguos
@@ -57,7 +57,7 @@ docker logs <docker_id>
 # Ver los logs en tiempo real
 docker logs -f <docker_id>
 # Ejecuta una orden dentro de un contenedor que está en marcha
-docker exec <docker_id>
+docker exec <docker_id> <orden>
 ## Ejemplo: abrimos una sesión interactiva con terminal y lanzamos la shell sh
 docker exec -it <docker_id> sh
 # Detener un contenedor
@@ -70,20 +70,22 @@ docker run -d <imagen>
 
 Vamos a crear la imagen de una aplicación de ejemplo hecha con Node.js. Primero, descarga el código:
 
-[https://github.com/pablokbs/peladonerd/tree/master/docker/12/app](https://github.com/pablokbs/peladonerd/tree/master/docker/12/app)
+[https://github.com/docker/getting-started-app](https://github.com/docker/getting-started-app)
+
+Puedes bajarlo con `git clone https://github.com/docker/getting-started-app.git` o con el botón **Code → Download ZIP** de la página.
 
 Dentro de la carpeta del código, crea un archivo llamado `Dockerfile` (sin extensión).
 
 Todos los Dockerfile empiezan con `FROM`, que indica la imagen de la que se parte:
 
 ```
-FROM node:12.22.1-alpine3.11
+FROM node:26-alpine
 
 WORKDIR /app
 COPY . .
-RUN yarn install --production
+RUN npm install --omit=dev
 
-CMD ["node", "/app/src/index.js"]
+CMD ["node", "src/index.js"]
 ```
 
 Para el **FROM**, busca en Docker Hub una imagen que ya tenga lo que necesita tu aplicación, en este caso Node.js. Indica siempre la **etiqueta** (*tag*), lo que va detrás de los dos puntos: así fijas la versión y la imagen seguirá funcionando igual dentro de un año. Muchas imágenes tienen una variante basada en **Alpine**, una distribución de Linux muy pequeña que ocupa poco espacio.
@@ -92,7 +94,7 @@ Para el **FROM**, busca en Docker Hub una imagen que ya tenga lo que necesita tu
 
 **COPY** copia archivos de tu equipo a la imagen. El primer punto es el origen (la carpeta desde la que construyes la imagen) y el segundo, el destino (el directorio que has indicado en `WORKDIR`).
 
-**RUN** ejecuta una orden mientras se construye la imagen. En este caso, instala las bibliotecas que necesita la aplicación.
+**RUN** ejecuta una orden mientras se construye la imagen. En este caso, instala las bibliotecas que necesita la aplicación. `npm` es el gestor de paquetes de Node.js y `--omit=dev` evita instalar las que solo se usan durante el desarrollo.
 
 **CMD** indica qué se ejecuta al arrancar el contenedor. En este caso, el archivo `index.js` de la carpeta `src`.
 
@@ -123,22 +125,28 @@ docker run -dp 3000:3000 <nombre_imagen>
 Lo que se guarda dentro de un contenedor se pierde cuando este se borra. Para conservarlo, se conecta una carpeta de tu equipo con una carpeta del contenedor: todo lo que la aplicación escriba en ella quedará guardado en tu equipo.
 
 ```
-docker run -d -v <ruta local de persistencia de datos>:<ruta interna del contenedor>
-        -p 3000:3000 <nombre_imagen>
+docker run -d -p 3000:3000 \
+  -v <carpeta_del_equipo>:<carpeta_del_contenedor> \
+  <nombre_imagen>
 ```
+
+La barra `\` del final indica que la orden sigue en la línea siguiente. Tiene que ser el último carácter de la línea, sin espacios detrás. En PowerShell se usa el acento grave (`` ` ``) o se escribe todo en una línea.
+
+La aplicación de ejemplo guarda sus datos en `/etc/todos`.
 
 También se puede conectar la carpeta del código. Así puedes modificar la aplicación sin construir la imagen de nuevo cada vez:
 
 ```
-#Ejemplo
-sudo docker run -d -v /home/usuario/cursos/curso-docker/app/etc/:/etc/todos 
-                -p 3000:3000 
-                -v /home/usuario/cursos/curso-docker/app/src:/app/src primera_imagen
+# Ejemplo: una carpeta para los datos y otra para el código
+docker run -d -p 3000:3000 \
+  -v /home/usuario/getting-started-app/datos:/etc/todos \
+  -v /home/usuario/getting-started-app/src:/app/src \
+  <nombre_imagen>
 ```
 
 En Windows, las rutas se escriben de otra manera:
 ```powershell
-docker run -d -v C:\Users\Usuario\Downloads\tutorial-docker\app\etc:/etc/todos -p 3000:3000 -v C:\Users\Usuario\Downloads\tutorial-docker\app\src:/app/src tutorial
+docker run -d -p 3000:3000 -v C:\Users\Usuario\getting-started-app\datos:/etc/todos -v C:\Users\Usuario\getting-started-app\src:/app/src <nombre_imagen>
 ```
 
 Con este ejemplo, cualquier cambio que hagas en la carpeta `src` de tu equipo aparece también dentro del contenedor. Según la aplicación, puede que tengas que reiniciarlo para verlo.
@@ -173,68 +181,78 @@ docker network create <nombre_red>
 
 Al arrancar un contenedor se le puede indicar la red y un **alias**, que es el nombre con el que lo encontrarán los demás. Así no hace falta saber su dirección IP.
 
-```
-docker run -d
-        --network <nombre_red> --network-alias <alias_red>
-        -v <volumen_local>:<volumen:container>
-        -e MYSQL_ROOT_PASSWORD=secret
-        -e MYSQL_DATABASE=todos
-        mysql:5.7
-# El resto de parámetros que se muestran son un ejemplo para lanzar una base de datos SQL
-```
+Primero se arranca la base de datos, MySQL, con el alias `mysql`:
 
 ```
-# Otro contenedor que se puede lanzar en este ejemplo es el siguiente
+docker run -d \
+  --network <nombre_red> --network-alias mysql \
+  -v todo-mysql-data:/var/lib/mysql \
+  -e MYSQL_ROOT_PASSWORD=secret \
+  -e MYSQL_DATABASE=todos \
+  mysql:9.7
+```
+
+- **`-v todo-mysql-data:/var/lib/mysql`**: guarda los datos en un volumen llamado `todo-mysql-data`.
+- **`MYSQL_ROOT_PASSWORD`**: la contraseña del administrador de la base de datos.
+- **`MYSQL_DATABASE`**: la base de datos que se crea al arrancar por primera vez.
+
+Después se arranca la aplicación en la misma red. En `MYSQL_HOST` se escribe el alias de la base de datos:
+
+```
+docker run -dp 3000:3000 \
+  --network <nombre_red> \
+  -e MYSQL_HOST=mysql \
+  -e MYSQL_USER=root \
+  -e MYSQL_PASSWORD=secret \
+  -e MYSQL_DB=todos \
+  <nombre_imagen>
+```
+
+MySQL tarda un poco en estar listo la primera vez. Si la aplicación se detiene, espera medio minuto y arráncala de nuevo con `docker start`.
+
+> Las contraseñas de estos ejemplos (`secret`) solo sirven para practicar.
+
+Para comprobar que los contenedores se ven entre ellos, se puede usar `nicolaka/netshoot`, una imagen con herramientas de red. Dentro de ella, `dig mysql` muestra la dirección IP de la base de datos:
+
+```
 docker run -it --network <nombre_red> nicolaka/netshoot
-# Este contenedor nos permite hacer pruebas de conexión dentro de la red
-```
-
-```
-# Para conectar una app a la base de datos que hemos creado antes se puede hacer así
-docker run -dp 3000:3000
-          --network <nombre_red>
-          -e MYSQL_HOST=mysql
-          -e MYSQL_USER=root
-          -e MYSQL_PASSWORD=secret
-          -e MYSQL_DB=todos
-          <nombre_imagen:version>
 ```
 
 ## Docker Compose
 
-Escribir órdenes tan largas cada vez es incómodo y es fácil equivocarse. Con **Docker Compose** se describe todo en un archivo llamado `docker-compose.yml`. Los contenedores del mismo archivo se conectan automáticamente a la misma red.
+Escribir órdenes tan largas cada vez es incómodo y es fácil equivocarse. Con **Docker Compose** se describe todo en un archivo llamado `compose.yaml`. Los contenedores del mismo archivo se conectan automáticamente a la misma red.
 
-```
-# Versión de la sintaxis de docker-compose
-version: "3.7"
-
+```yaml
 services:
-
-#docker run -dp 3000:3000 --network todo-app -e MYSQL_HOST=mysql -e MYSQL_USER=root -e MYSQL_PASSWORD=secret -e MYSQL_DB=todos getting-started:v2
-
   app:
-    image: pablokbs/getting-started:v2
+    build: .                       # Construye la imagen con el Dockerfile de esta carpeta
     ports:
-      - 3000:3000
+      - "3000:3000"
     environment:
-      MYSQL_HOST: mysql
+      MYSQL_HOST: mysql            # Nombre del servicio de la base de datos
       MYSQL_USER: root
       MYSQL_PASSWORD: secret
       MYSQL_DB: todos
-  
-# docker run -d     --network todo-app --network-alias mysql     -v todo-mysql-data:/var/lib/mysql     -e MYSQL_ROOT_PASSWORD=secret     -e MYSQL_DATABASE=todos     mysql:5.7
+    depends_on:
+      - mysql                      # Arranca primero la base de datos
+    restart: on-failure            # Si falla, vuelve a arrancar
 
   mysql:
-    image: mysql:5.7
+    image: mysql:9.7
     volumes:
-      - ./todo-mysql-data:/var/lib/mysql
+      - todo-mysql-data:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: secret
       MYSQL_DATABASE: todos
+
+volumes:
+  todo-mysql-data:
 ```
 
-Con el archivo ya escrito, todo se arranca con una sola orden:
+Este archivo hace lo mismo que las dos órdenes `docker run` anteriores. Cada servicio encuentra a los demás por su nombre, así que no hay que crear la red ni el alias. MySQL tarda un poco en estar listo la primera vez: si la aplicación falla mientras tanto, `restart: on-failure` la vuelve a arrancar.
+
+Guárdalo en la misma carpeta que el Dockerfile. Si tienes en marcha los contenedores anteriores, detenlos antes, porque usan el mismo puerto. Después, todo se arranca con una sola orden:
 
 ```
-docker-compose up -d
+docker compose up -d
 ```

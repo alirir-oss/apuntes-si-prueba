@@ -18,8 +18,8 @@ Les més utilitzades són:
 
 Aquest Dockerfile crea la imatge d'un servidor web:
 ```Dockerfile
-FROM nginx:latest
-COPY /index.html /usr/share/nginx/html
+FROM nginx:1.30
+COPY index.html /usr/share/nginx/html/
 RUN cat /usr/share/nginx/html/index.html
 ```
 
@@ -36,21 +36,26 @@ Molts desenvolupadors publiquen els seus projectes com a imatges de Docker. Qui 
 En Docker Hub es poden guardar imatges gratis fins a un cert límit; també té plans de pagament per a empreses. Per a pujar una imatge:
 
 ```bash
-# Iniciem sessió en el nostre compte des de la consola
-docker login -u <nom-usuari> -p <token-contrasenya> docker.io
+# Iniciem sessió: l'ordre demana la contrasenya o el token
+docker login -u <nom-usuari>
 
-# Una vegada hem iniciat sessió, fem push de la nostra imatge local
-docker push usuari/repositori:etiqueta
+# Posem a la imatge local el nom que tindrà en Docker Hub
+docker tag servidorweb:v1 usuari/repositori:v1
+
+# Pugem la imatge
+docker push usuari/repositori:v1
 ```
+
+No escrigues la contrasenya en la mateixa ordre amb l'opció `-p`: quedaria guardada en l'historial del terminal. És millor utilitzar un ***token***, un codi que crees en el teu compte de Docker Hub i que pots anul·lar quan vulgues.
 
 ## Descarregar i utilitzar una imatge
 Amb `docker pull` es descarrega la imatge i amb `docker run` s'arranca un contenidor:
 ```bash
 # Es descarrega la imatge
-docker pull usuari/repositori:etiqueta
+docker pull usuari/repositori:v1
 
 # Es llança la imatge en l'equip
-docker run -d -p 8080:80 usuari/repositori:etiqueta
+docker run -d -p 8080:80 usuari/repositori:v1
 ```
 
 ## Consells per a escriure un Dockerfile
@@ -65,10 +70,10 @@ Docker construïx la imatge per **capes**: cada instrucció del Dockerfile n'afi
 ```Dockerfile
 RUN apt-get update && \
     apt-get -y install --no-install-recommends \
-    openjdk-8-jdk \
+    openjdk-21-jdk \
     && rm -rf /var/lib/apt/lists/*
 ```
-8. **Fixa la versió de la imatge** en `FROM` (`nginx:1.28` en lloc de `nginx:latest`). Si no, la pròxima vegada que la construïsques pot haver canviat i deixar de funcionar.
+8. **Fixa la versió de la imatge** en `FROM` (`nginx:1.30` en lloc de `nginx:latest`). Si no, la pròxima vegada que la construïsques pot haver canviat i deixar de funcionar.
 9. **Compila el teu projecte dins de la imatge**, no en el teu equip. Així el resultat no depén del que tinga instal·lat cadascú.
 10. **Utilitza `WORKDIR`** per a indicar el directori de treball. Evita errors amb les rutes.
 11. **Descarrega les dependències abans de copiar el codi.** Si només canvia el codi, no caldrà descarregar-les una altra vegada.
@@ -80,17 +85,22 @@ La solució és dividir el Dockerfile en dues **etapes**, cadascuna amb el seu `
 
 Exemple:
 ```Dockerfile
-FROM maven:3.6-jdk-8-alpine AS builder
+FROM maven:3.10-eclipse-temurin-25-alpine AS builder
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -e -B dependency:resolve
 COPY src ./src
 RUN mvn -e -B package
 
-FROM openjdk:8-jre-alpine
-COPY --from=builder /app/target/app.jar
-CMD ["java", "-jar", "/app.jar"]
+FROM eclipse-temurin:25-jre-alpine
+WORKDIR /app
+COPY --from=builder /app/target/*.jar app.jar
+CMD ["java", "-jar", "app.jar"]
 ```
+
+- **`AS builder`** posa nom a la primera etapa.
+- **`COPY --from=builder`** copia el fitxer `.jar` (el programa ja compilat) des d'aquesta etapa a la imatge final, amb el nom `app.jar`.
+- **Eclipse Temurin** és una distribució gratuïta de Java. La imatge oficial `openjdk` que apareix en molts exemples d'Internet està abandonada.
 
 ## Resum
 1. Utilitza la imatge més xicoteta que et servisca.

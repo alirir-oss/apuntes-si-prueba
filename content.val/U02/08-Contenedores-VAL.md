@@ -58,7 +58,7 @@ Quan s'esborra un contenidor, s'esborra tot el que hi ha dins. Un **volum** és 
 ```bash
 # Crear un volum i muntar-lo en un contenidor
 docker volume create my_volume
-docker run -v my_volume:/data my_container
+docker run -v my_volume:/data my_image
 ```
 
 - **`-v my_volume:/data`**: el volum `my_volume` apareix dins del contenidor com el directori `/data`.
@@ -108,7 +108,7 @@ Per a crear una imatge s'escriu un fitxer anomenat **`Dockerfile`**, que conté 
 
 ```dockerfile
 # Utilitzar una imatge base
-FROM ubuntu:22.04
+FROM ubuntu:26.04
 
 # Instal·lar dependències
 RUN apt-get update && apt-get install -y python3
@@ -189,24 +189,23 @@ Una aplicació sol necessitar diversos contenidors, per exemple una web i la seu
 
 ### 5.1 Com s'utilitza
 
-1. **Escriure el fitxer `docker-compose.yml`.** Cada contenidor de l'aplicació s'anomena ací **servei**. De cadascun s'indica la imatge, els ports, els volums i les variables d'entorn.
+1. **Escriure el fitxer `compose.yaml`.** Cada contenidor de l'aplicació s'anomena ací **servei**. De cadascun s'indica la imatge, els ports, els volums i les variables d'entorn.
 
 **Exemple bàsic**:
 ```yaml
-   version: "3.8"
    services:
      web:
-       image: nginx\:latest
+       image: nginx:1.30
        ports:
          - "8080:80"
        volumes:
          - ./html:/usr/share/nginx/html
      db:
-       image: postgres:13
+       image: postgres:18
        environment:
          POSTGRES_PASSWORD: mysecretpassword
        volumes:
-         - postgres_data:/var/lib/postgresql/data
+         - postgres_data:/var/lib/postgresql
 
    volumes:
      postgres_data:
@@ -217,10 +216,12 @@ Una aplicació sol necessitar diversos contenidors, per exemple una web i la seu
 - **`volumes`**: els volums o carpetes que es connecten al contenidor.
 - **`environment`**: les **variables d'entorn**, valors de configuració que rep el programa en arrancar, com una contrasenya.
 
+> En Internet veuràs exemples amb el nom antic del fitxer (`docker-compose.yml`), amb una línia `version:` al principi i amb l'ordre `docker-compose`, amb guionet. Són de la versió 1 de Compose, que ja no es manté. Ara s'escriu `docker compose`, amb un espai, i la línia `version:` no fa falta.
+
 2. **Arrancar els serveis.** En el directori on està el fitxer s'executa:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 - **`-d`** (*detached*): els contenidors funcionen en segon pla i el terminal queda lliure.
@@ -229,22 +230,24 @@ docker-compose up -d
     
 - Aturar-los i esborrar els contenidors:
 ```bash
-docker-compose down
+docker compose down
 ```
         
 - Veure els registres (*logs*), on cada programa anota el que fa i els errors:
 ```bash
-docker-compose logs
+docker compose logs
 ```
         
 - Arrancar diverses còpies d'un servei, en aquest cas 3 de `web`:
 ```bash
-docker-compose up -d --scale web=3
+docker compose up -d --scale web=3
 ```
+
+  Amb `"8080:80"` aquesta ordre falla, perquè les tres còpies no poden utilitzar alhora el port 8080. Escriu només `"80"` en `ports` i Docker assignarà a cada còpia un port lliure. Per a veure quins són, utilitza `docker compose ps`.
         
 4. **Reconstruir les imatges** quan canvia el `Dockerfile`:
 ```bash
-docker-compose build
+docker compose build
 ``` 
 
 ### 5.2 Per a què s'utilitza
@@ -276,10 +279,10 @@ docker-compose build
 |                              | `docker network create [nom]`             | Crea una xarxa.                                                                    |
 |                              | `docker volume ls`                        | Llista els volums.                                                                 |
 |                              | `docker volume create [nom]`           | Crea un volum.                                                                   |
-| **Docker Compose**           | `docker-compose up -d`                    | Arranca en segon pla els serveis del fitxer.                                       |
-|                              | `docker-compose down`                     | Atura els serveis i esborra els seus contenidors i xarxes. Els volums es conserven. |
-|                              | `docker-compose logs`                     | Mostra els registres dels serveis.                                                 |
-|                              | `docker-compose build`                    | Reconstruïx les imatges si ha canviat algun `Dockerfile`.                          |
+| **Docker Compose**           | `docker compose up -d`                    | Arranca en segon pla els serveis del fitxer.                                       |
+|                              | `docker compose down`                     | Atura els serveis i esborra els seus contenidors i xarxes. Els volums es conserven. |
+|                              | `docker compose logs`                     | Mostra els registres dels serveis.                                                 |
+|                              | `docker compose build`                    | Reconstruïx les imatges si ha canviat algun `Dockerfile`.                          |
 | **Dockerfile**               | `FROM [imatge]`                           | Imatge de la qual es partix.                                                       |
 |                              | `RUN [ordre]`                             | Executa una ordre en construir la imatge, per exemple per a instal·lar un programa. |
 |                              | `COPY [origen] [destinació]`              | Copia fitxers de l'equip a la imatge.                                              |

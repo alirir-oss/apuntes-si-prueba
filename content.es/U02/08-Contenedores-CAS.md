@@ -58,7 +58,7 @@ Cuando se borra un contenedor, se borra todo lo que hay dentro. Un **volumen** e
 ```bash
 # Crear un volumen y montarlo en un contenedor
 docker volume create my_volume
-docker run -v my_volume:/data my_container
+docker run -v my_volume:/data my_image
 ```
 
 - **`-v my_volume:/data`**: el volumen `my_volume` aparece dentro del contenedor como el directorio `/data`.
@@ -108,7 +108,7 @@ Para crear una imagen se escribe un archivo llamado **`Dockerfile`**, que contie
 
 ```dockerfile
 # Usar una imagen base
-FROM ubuntu:22.04
+FROM ubuntu:26.04
 
 # Instalar dependencias
 RUN apt-get update && apt-get install -y python3
@@ -189,24 +189,23 @@ Una aplicación suele necesitar varios contenedores, por ejemplo una web y su ba
 
 ### 5.1 Cómo se utiliza
 
-1. **Escribir el archivo `docker-compose.yml`.** Cada contenedor de la aplicación se llama aquí **servicio**. De cada uno se indica la imagen, los puertos, los volúmenes y las variables de entorno.
+1. **Escribir el archivo `compose.yaml`.** Cada contenedor de la aplicación se llama aquí **servicio**. De cada uno se indica la imagen, los puertos, los volúmenes y las variables de entorno.
 
 **Ejemplo básico**:
 ```yaml
-   version: "3.8"
    services:
      web:
-       image: nginx\:latest
+       image: nginx:1.30
        ports:
          - "8080:80"
        volumes:
          - ./html:/usr/share/nginx/html
      db:
-       image: postgres:13
+       image: postgres:18
        environment:
          POSTGRES_PASSWORD: mysecretpassword
        volumes:
-         - postgres_data:/var/lib/postgresql/data
+         - postgres_data:/var/lib/postgresql
 
    volumes:
      postgres_data:
@@ -217,10 +216,12 @@ Una aplicación suele necesitar varios contenedores, por ejemplo una web y su ba
 - **`volumes`**: los volúmenes o carpetas que se conectan al contenedor.
 - **`environment`**: las **variables de entorno**, valores de configuración que recibe el programa al arrancar, como una contraseña.
 
+> En Internet verás ejemplos con el nombre antiguo del archivo (`docker-compose.yml`), con una línea `version:` al principio y con la orden `docker-compose`, con guion. Son de la versión 1 de Compose, que ya no se mantiene. Ahora se escribe `docker compose`, con un espacio, y la línea `version:` no hace falta.
+
 2. **Arrancar los servicios.** En el directorio donde está el archivo se ejecuta:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 - **`-d`** (*detached*): los contenedores funcionan en segundo plano y la terminal queda libre.
@@ -229,22 +230,24 @@ docker-compose up -d
     
 - Detenerlos y borrar los contenedores:
 ```bash
-docker-compose down
+docker compose down
 ```
         
 - Ver los registros (*logs*), donde cada programa anota lo que hace y los errores:
 ```bash
-docker-compose logs
+docker compose logs
 ```
         
 - Arrancar varias copias de un servicio, en este caso 3 de `web`:
 ```bash
-docker-compose up -d --scale web=3
+docker compose up -d --scale web=3
 ```
+
+  Con `"8080:80"` esta orden falla, porque las tres copias no pueden usar a la vez el puerto 8080. Escribe solo `"80"` en `ports` y Docker asignará a cada copia un puerto libre. Para ver cuáles son, usa `docker compose ps`.
         
 4. **Reconstruir las imágenes** cuando cambia el `Dockerfile`:
 ```bash
-docker-compose build
+docker compose build
 ``` 
 
 ### 5.2 Para qué se utiliza
@@ -276,10 +279,10 @@ docker-compose build
 |                              | `docker network create [nombre]`          | Crea una red.                                                                      |
 |                              | `docker volume ls`                        | Lista los volúmenes.                                                               |
 |                              | `docker volume create [nombre]`           | Crea un volumen.                                                                   |
-| **Docker Compose**           | `docker-compose up -d`                    | Arranca en segundo plano los servicios del archivo.                                |
-|                              | `docker-compose down`                     | Detiene los servicios y borra sus contenedores y redes. Los volúmenes se conservan. |
-|                              | `docker-compose logs`                     | Muestra los registros de los servicios.                                            |
-|                              | `docker-compose build`                    | Reconstruye las imágenes si ha cambiado algún `Dockerfile`.                        |
+| **Docker Compose**           | `docker compose up -d`                    | Arranca en segundo plano los servicios del archivo.                                |
+|                              | `docker compose down`                     | Detiene los servicios y borra sus contenedores y redes. Los volúmenes se conservan. |
+|                              | `docker compose logs`                     | Muestra los registros de los servicios.                                            |
+|                              | `docker compose build`                    | Reconstruye las imágenes si ha cambiado algún `Dockerfile`.                        |
 | **Dockerfile**               | `FROM [imagen]`                           | Imagen de la que se parte.                                                         |
 |                              | `RUN [comando]`                           | Ejecuta una orden al construir la imagen, por ejemplo para instalar un programa.   |
 |                              | `COPY [origen] [destino]`                 | Copia archivos del equipo a la imagen.                                             |
