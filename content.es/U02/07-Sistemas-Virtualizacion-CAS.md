@@ -1,128 +1,126 @@
 ---
-title: 7. Sistemas de Virtualización
+title: "7. Sistemas de virtualización"
 weight: 7
 ---
 
-## 1. Concepto de Virtualización
+## 1. ¿Qué es la virtualización?
 
-En informática, la **virtualización** es el proceso de crear una representación basada en software (virtual) de un recurso tecnológico, como un servidor, un dispositivo de almacenamiento, una red o incluso un sistema operativo completo. El objetivo es ejecutar múltiples sistemas operativos y aplicaciones de forma aislada pero simultánea sobre un único conjunto de hardware físico.
+**Virtualizar** es imitar por software algo que normalmente es físico: un ordenador, un disco o una red. En este apartado se trata la virtualización de **ordenadores completos**, que permite tener varios sistemas operativos funcionando a la vez en un solo equipo.
 
-Una **Máquina Virtual (VM)** es la unidad fundamental de la virtualización. Es un entorno computacional completamente aislado que emula la arquitectura de un ordenador físico. Desde la perspectiva del software que se ejecuta en su interior, una VM es indistinguible de una máquina real: tiene su propio **CPU virtual, memoria RAM, disco duro, tarjeta de red** y otros periféricos. El sistema operativo que se instala dentro de la VM se denomina "sistema operativo invitado" (*Guest OS*), y se ejecuta sobre el sistema operativo de la máquina física, conocido como "sistema operativo anfitrión" (*Host OS*).
+Una **máquina virtual** (VM, *Virtual Machine*) es un ordenador imitado por un programa. Tiene su CPU, su memoria RAM, su disco y su tarjeta de red, todos virtuales, y el sistema que se instala en ella los usa como si fueran reales. Al ordenador físico se le llama **anfitrión** (*host*) y a la máquina virtual, **invitada** (*guest*). Lo que ocurre dentro de la invitada no afecta al anfitrión, así que puedes hacer pruebas, equivocarte y empezar de nuevo.
 
----
+## 2. El hipervisor
 
-## 2. El Hipervisor 
+El programa que crea y ejecuta las máquinas virtuales se llama **hipervisor**. Se encarga de dos cosas:
 
-El elemento que permite que todo esto funcione es un software llamado **hipervisor** o **Monitor de Máquina Virtual (VMM)**. El hipervisor es una capa de software que se sitúa entre el hardware físico y las máquinas virtuales. Sus dos funciones principales son:
+1.  **Ofrecer hardware virtual**: cada máquina virtual ve siempre los mismos componentes, aunque el ordenador físico tenga otros. Por eso se puede copiar una máquina virtual a otro equipo y sigue funcionando.
+2.  **Repartir los recursos**: decide cuánta CPU, memoria, disco y red recibe cada máquina virtual.
 
-1.  **Abstracción del Hardware**: El hipervisor presenta a cada VM un conjunto de hardware virtual estandarizado, independientemente del hardware físico real del anfitrión.
-2.  **Gestión de Recursos**: Actúa como un "director", asignando y gestionando de forma dinámica los recursos físicos del anfitrión (ciclos de CPU, bloques de memoria RAM, acceso a disco y red) entre las diferentes VMs que están en ejecución.
+Hay dos tipos de hipervisor:
 
-Existen dos tipos principales de hipervisores:
+* **Tipo 1** (*bare-metal*, «sobre el metal»): se instala directamente en el ordenador, sin otro sistema operativo debajo. Es el habitual en los servidores. Ejemplos: VMware ESXi, Microsoft Hyper-V y Proxmox VE.
+* **Tipo 2** (*hosted*, «alojado»): se instala como un programa más en Windows, macOS o Linux. Es el que se usa para aprender y hacer pruebas. Ejemplo: VirtualBox.
 
-* **Tipo 1 (Bare-Metal)**: Se ejecuta directamente sobre el hardware del anfitrión, actuando como un sistema operativo muy ligero. Es el estándar en entornos empresariales y de servidores (ej. VMware ESXi, Microsoft Hyper-V, Proxmox).
-* **Tipo 2 (Hosted)**: Se ejecuta como una aplicación más sobre un sistema operativo anfitrión convencional (Windows, macOS, Linux). Es ideal para entornos de desarrollo y pruebas.
+## 3. Oracle VirtualBox
 
----
+**VirtualBox** es un hipervisor de tipo 2, gratuito y de código abierto. Es el que usaremos en clase. Sirve para:
 
-## 3. Oracle VM VirtualBox
+* probar un sistema operativo sin instalarlo en el equipo real;
+* tener un entorno de desarrollo separado para cada proyecto;
+* montar una red con varios equipos en un solo ordenador;
+* abrir programas sospechosos en un entorno aislado (*sandbox*).
 
-**VirtualBox** es un **hipervisor de Tipo 2**, potente, gratuito y de código abierto. Al ser una aplicación que instalas en tu sistema operativo, te permite crear y ejecutar múltiples máquinas virtuales de forma sencilla. Es una herramienta increíblemente popular entre desarrolladores, administradores de sistemas y estudiantes para:
+## 4. Modos de red en VirtualBox
 
-* Probar software en diferentes sistemas operativos sin necesidad de hardware adicional.
-* Crear entornos de desarrollo aislados y reproducibles.
-* Simular arquitecturas de red complejas en un único ordenador.
-* Analizar software malicioso en un entorno seguro y contenido (*sandbox*).
+Al configurar la red de una máquina virtual hay que decidir con quién podrá comunicarse. VirtualBox ofrece varios modos. Estos son los más usados:
 
----
+| Modo | ¿Sale a Internet? | ¿Ve a otras VM? | ¿Se puede entrar en ella desde el anfitrión? |
+| --- | --- | --- | --- |
+| **NAT** | Sí | No | No, salvo que se redirija un puerto |
+| **Red NAT** | Sí | Sí, las de la misma red | No, salvo que se redirija un puerto |
+| **Adaptador puente** | Sí | Sí | Sí |
+| **Red interna** | No | Sí, las de la misma red | No |
+| **Solo anfitrión** | No | Sí | Sí |
 
-## 4. Modos de Red en VirtualBox
+### NAT (*Network Address Translation*)
 
-La configuración de la red es uno de los aspectos más potentes y flexibles de VirtualBox. Elegir el modo correcto es crucial dependiendo de lo que necesites hacer. A continuación, se detallan los tipos más importantes con ejemplos concretos.
+Es el modo por defecto. La máquina virtual sale a Internet usando la dirección IP del anfitrión, pero nadie puede conectarse a ella desde fuera.
 
-### **Modo NAT (Network Address Translation)**
+Se parece a una oficina con un solo número de teléfono: desde dentro se puede llamar a cualquier sitio, pero quien llame desde fuera no puede hablar directamente con una persona concreta. Para permitirlo hay que configurar un **reenvío de puertos**, que hace de centralita.
 
-* **¿Cómo funciona?**: Este es el modo por defecto. VirtualBox actúa como un router doméstico para tu VM. La VM comparte la dirección IP de tu máquina anfitriona para acceder al exterior. La VM puede acceder a Internet, pero los dispositivos de la red externa no pueden iniciar una conexión directa hacia la VM.
-* **Analogía**: Imagina que tu VM está en una oficina con un único número de teléfono público (la IP de tu anfitrión). Desde dentro, puedes llamar a cualquier número exterior (navegar por Internet), pero si alguien de fuera quiere llamarte directamente, no puede; tendría que pasar por una centralita compleja (redirección de puertos).
-* **Caso de Uso Real**: **Navegación y actualizaciones básicas.** Es perfecto cuando solo necesitas que tu VM tenga acceso a Internet para descargar paquetes, actualizar el software o navegar por la web, sin necesidad de que actúe como un servidor accesible desde fuera.
+**Cuándo usarlo**: cuando la máquina virtual solo necesita Internet para navegar o descargar programas.
 
-### **Modo Adaptador Puente (Bridged Adapter)**
+Existe una variante, la **Red NAT**, en la que varias máquinas virtuales comparten la misma red y se ven entre ellas. Es la que usarás a partir de la Unidad 4.
 
-* **¿Cómo funciona?**: La VM se conecta directamente a la misma red física que tu máquina anfitriona. Obtiene su propia dirección IP del router de la red (vía DHCP), como si fuera otro ordenador físico conectado al mismo switch o red Wi-Fi.
-* **Analogía**: Tu VM es ahora un elemento más en tu red local. Es como si hubieras conectado un nuevo portátil directamente a tu router. Los demás dispositivos de la red la ven y pueden comunicarse con ella directamente.
-* **Caso de Uso Real**: **Ejecutar un servidor accesible en la red local.** Ideal si dentro de la VM estás corriendo un servidor web, una base de datos o cualquier servicio que necesite ser accesible desde otros ordenadores en tu casa u oficina. Por ejemplo, desarrollar una aplicación web en la VM y probarla desde tu móvil, que está en la misma red Wi-Fi.
+### Adaptador puente (*bridged adapter*)
 
-### **Modo Red Interna (Internal Network)**
+La máquina virtual se conecta a la misma red que tu ordenador y recibe su propia dirección IP del router, como si hubieras enchufado un ordenador más. Cualquier equipo de la red puede comunicarse con ella.
 
-* **¿Cómo funciona?**: Crea una red de software completamente aislada y privada. Las VMs que configures en la misma Red Interna pueden comunicarse entre sí, pero no tienen conexión ni con la máquina anfitriona ni con el mundo exterior (Internet).
-* **Analogía**: Es como crear una red LAN para una red privada. Has conectado varias máquinas a un switch que no está conectado a nada más. Solo se ven entre ellas.
-* **Caso de Uso Real**: **Simulación de sistemas distribuidos y seguridad.** Puedes simular una arquitectura multi-capa (ej. una VM con un servidor web que se comunica con otra VM con una base de datos) donde la base de datos nunca debe estar expuesta. También es el modo ideal para analizar malware de forma segura, ya que la VM infectada no puede comunicarse con el exterior.
+**Cuándo usarlo**: cuando la máquina virtual ofrece un servicio a otros equipos. Por ejemplo, si estás desarrollando una web en la máquina virtual y quieres abrirla desde el móvil, conectado a la misma Wi-Fi.
 
-### **Modo Adaptador Solo-Anfitrión (Host-Only Adapter)**
+### Red interna (*internal network*)
 
-* **¿Cómo funciona?**: Es un híbrido. Crea una red privada que incluye a la máquina anfitriona y a una o más VMs. Las VMs pueden comunicarse entre sí y con el anfitrión, pero no tienen acceso a la red externa a través de este adaptador.
-* **Analogía**: Es como si hubieras conectado tu ordenador (anfitrión) y una o más VMs con un cable de red directo entre ellos, creando una pequeña red privada.
-* **Caso de Uso Real**: **Desarrollo cliente-servidor.** Quieres ejecutar un servidor (ej. una base de datos) en la VM de forma segura, pero necesitas acceder a él desde herramientas de desarrollo instaladas en tu máquina anfitriona. Con este modo, tu PC anfitrión puede conectarse a la IP de la VM, pero la VM permanece aislada de Internet, aumentando la seguridad.
+Las máquinas virtuales de una misma red interna se comunican entre ellas y con nadie más: ni con el anfitrión ni con Internet. Equivale a conectar varios ordenadores a un *switch* que no está unido a nada.
 
----
+**Cuándo usarlo**: para practicar con una red separada del resto. Por ejemplo, un servidor web y una base de datos que solo deben verse entre ellos, o una máquina virtual con un virus que no debe poder salir.
 
-## 5. Ecosistema de Hipervisores
+### Solo anfitrión (*host-only adapter*)
 
-Aunque VirtualBox es una herramienta fantástica, forma parte de un ecosistema mucho más amplio de tecnologías de virtualización. Comprender las diferencias entre los distintos hipervisores te permitirá elegir la herramienta adecuada para cada tarea, ya sea para desarrollo en local o para desplegar una infraestructura a gran escala.
+Las máquinas virtuales se comunican entre ellas y con el anfitrión, pero no salen a Internet.
 
-### **Principales Hipervisores del Mercado**
+**Cuándo usarlo**: cuando quieres acceder desde tu ordenador a un servicio de la máquina virtual, como una base de datos, sin que esa máquina esté conectada al exterior.
 
-A continuación, analizamos los actores más importantes del sector, sus características y para qué son más adecuados.
+## 5. Otros hipervisores
 
-#### **VMware vSphere / ESXi** 
+VirtualBox es cómodo para trabajar en un ordenador personal, pero las empresas usan otros productos para sus servidores. No hace falta memorizar los detalles; sí conviene reconocer los nombres, porque aparecen en las ofertas de empleo y en la documentación técnica.
 
-* **Tipo**: Hipervisor de Tipo 1.
-* **Descripción**: VMware es el **líder indiscutible del mercado de la virtualización empresarial**. ESXi es el hipervisor que se instala en el servidor físico, y vSphere es la suite de gestión que lo controla todo. Es conocido por su robustez, su enorme ecosistema y un conjunto de características muy maduro.
-* **Sistema Operativo**: ESXi *es* el sistema operativo. Se instala directamente sobre el hardware del servidor.
-* **Ideal Para**: Centros de datos corporativos, aplicaciones de misión crítica, nubes privadas e híbridas, y cualquier entorno que requiera la máxima fiabilidad y funcionalidades avanzadas como la migración en caliente sin interrupciones (`vMotion`).
-* **Modelo de Licencia**: VMware ofrece una **versión gratuita de ESXi** con funcionalidades básicas. El verdadero poder se desbloquea con las **licencias de pago de vSphere**, que habilitan la gestión centralizada a través de **vCenter Server** y características avanzadas como la alta disponibilidad y el balanceo de cargas.
+### Hipervisores más usados en empresas
 
-#### **Microsoft Hyper-V** 
+Todos los siguientes son de **tipo 1**:
 
-* **Tipo**: Hipervisor de Tipo 1.
-* **Descripción**: Es la respuesta de Microsoft a VMware y su principal competidor. Su mayor ventaja es su **profunda integración con el ecosistema de Microsoft**. Si una organización ya utiliza Windows Server, añadir el rol de Hyper-V es un paso natural.
-* **Sistema Operativo**: Viene integrado como un "rol" en **Windows Server**. También existe una versión gratuita y sin interfaz gráfica llamada **Hyper-V Server**. Aunque se instala sobre Windows, técnicamente se ejecuta a un nivel inferior al sistema operativo principal, comportándose como un verdadero Tipo 1.
-* **Ideal Para**: Empresas que ya tienen una fuerte inversión en tecnologías de Microsoft. Es excelente para virtualizar cargas de trabajo de Windows y se integra perfectamente con servicios en la nube como Microsoft Azure.
-* **Modelo de Licencia**: El hipervisor en sí es **gratuito** (incluido en las licencias de Windows Server). Los costes se asocian a las licencias del sistema operativo invitado (Windows) y a la suite de gestión avanzada **System Center Virtual Machine Manager (SCVMM)**.
+#### VMware ESXi y vSphere
 
-#### **KVM (Kernel-based Virtual Machine)** 
+**ESXi** es el hipervisor que se instala en cada servidor y **vSphere** es el conjunto de herramientas que permite gestionarlos juntos. Es el producto más extendido en grandes empresas desde hace años.
 
-* **Tipo**: Hipervisor de Tipo 1.
-* **Descripción**: KVM no es un programa, sino una **funcionalidad integrada en el núcleo (kernel) de Linux**. Esto convierte a cualquier distribución moderna de Linux en un potente hipervisor de Tipo 1. Es la base de muchas de las nubes más grandes del mundo (incluida Google Cloud y OpenStack) debido a su rendimiento, flexibilidad y naturaleza de código abierto.
-* **Sistema Operativo**: Se ejecuta en cualquier distribución de **Linux** (Ubuntu, CentOS, Debian, etc.).
-* **Ideal Para**: Entornos de nube, centros de datos basados en Linux, y para cualquiera que busque una solución de virtualización de código abierto, potente y sin costes de licencia. Soluciones como **Proxmox VE** empaquetan KVM con una interfaz web muy fácil de usar, haciéndolo muy popular.
-* **Modelo de Licencia**: **Totalmente gratuito y de código abierto**. El modelo de negocio en torno a KVM se basa en ofrecer plataformas de gestión y soporte técnico de pago, como es el caso de **Red Hat Virtualization**.
+* **Dónde se usa**: centros de datos y servicios que no pueden parar.
+* **Licencia**: de pago. Las funciones avanzadas necesitan una licencia de vSphere.
 
-#### **Xen / Citrix Hypervisor** 
+#### Microsoft Hyper-V
 
-* **Tipo**: Hipervisor de Tipo 1.
-* **Descripción**: Xen es otro potente **hipervisor de código abierto**, conocido por su arquitectura de alta seguridad (utiliza un dominio de control o *Dom0* para gestionar el sistema). Fue pionero en la virtualización para la nube (Amazon Web Services lo utilizó como base durante muchos años). **Citrix Hypervisor** (anteriormente XenServer) es la distribución comercial mantenida por Citrix.
-* **Sistema Operativo**: Se instala directamente sobre el hardware.
-* **Ideal Para**: Infraestructura de escritorios virtuales (VDI), proveedores de servicios en la nube y entornos donde el aislamiento y la seguridad son críticos.
-* **Modelo de Licencia**: El proyecto **Xen es gratuito y de código abierto**. Citrix Hypervisor tiene una edición gratuita y ediciones de pago que añaden soporte y funcionalidades empresariales.
+Es el hipervisor de Microsoft. Viene incluido en Windows Server como un *rol* (una función que se activa) y también en Windows 11 Pro. Aunque parece un programa de Windows, al activarlo se coloca **por debajo** del sistema operativo, por eso es de tipo 1.
 
-#### **Proxmox VE (Virtual Environment)**
+* **Dónde se usa**: empresas que ya trabajan con Windows Server y Azure.
+* **Licencia**: está incluido en la de Windows. Se paga por los sistemas Windows que se instalen en las máquinas virtuales y por las herramientas de gestión.
 
-* **Tipo**: Hipervisor de Tipo 1.
-* **Descripción**: Proxmox VE es una **plataforma de virtualización de código abierto** que combina el hipervisor KVM para máquinas virtuales y LXC para contenedores. Es conocido por su **flexibilidad, facilidad de uso y enfoque en la virtualización empresarial**, todo integrado en una solución unificada. Incluye herramientas de gestión web y soporte para almacenamiento definido por software (SDS), redes avanzadas y clustering.
-* **Sistema Operativo**: Se instala sobre un sistema operativo base (Debian Linux), pero funciona como un hipervisor independiente una vez desplegado.
-* **Ideal Para**: Empresas que buscan una alternativa de código abierto a VMware o Hyper-V, entornos de nube privada, y usuarios que necesitan gestionar tanto máquinas virtuales como contenedores en una misma plataforma. También es popular en entornos de laboratorios y desarrollo.
-* **Modelo de Licencia**: Proxmox VE es **gratuito y de código abierto** (bajo la licencia AGPLv3). Ofrece una **suscripción de pago** para acceso a repositorios de actualizaciones estables, soporte técnico y funcionalidades adicionales como copias de seguridad integradas.
+#### KVM (Kernel-based Virtual Machine)
 
+Es una parte del núcleo de Linux que lo convierte en un hipervisor. Lo usan muchos servicios en la nube, como Google Cloud.
 
-### **¿Por Qué Pagar por un Hipervisor?**
+* **Dónde se usa**: servidores con Linux y proveedores de servicios en la nube.
+* **Licencia**: gratuito y de código abierto. Algunas empresas, como Red Hat, venden productos basados en KVM con soporte técnico.
 
-Si existen opciones tan potentes y gratuitas como KVM o las versiones gratuitas de ESXi y Hyper-V, ¿por qué las empresas pagan grandes sumas por las licencias? La respuesta no está en el hipervisor básico, sino en el **ecosistema de gestión y las funcionalidades avanzadas** que lo rodean:
+#### Xen
 
-1.  **Gestión Centralizada**: Herramientas como VMware vCenter o Microsoft SCVMM permiten gestionar cientos de servidores físicos y miles de máquinas virtuales desde una única consola.
-2.  **Alta Disponibilidad (High Availability - HA)**: Si un servidor físico falla, las VMs que se ejecutaban en él se reinician **automáticamente** en otro servidor del clúster, minimizando el tiempo de inactividad.
-3.  **Migración en Caliente (Live Migration)**: Permite mover una máquina virtual en pleno funcionamiento de un servidor físico a otro **sin ninguna interrupción del servicio**. Esto es fundamental para realizar mantenimientos de hardware sin detener las aplicaciones. (Ej: `vMotion` en VMware).
-4.  **Balanceo de Cargas Dinámico (DRS)**: El sistema monitoriza constantemente el uso de recursos y mueve automáticamente las VMs entre los servidores físicos para optimizar el rendimiento y evitar cuellos de botella.
-5.  **Soporte Técnico Profesional**: Las licencias de pago incluyen acceso a soporte técnico 24/7, algo indispensable para cualquier negocio que dependa de su infraestructura virtual.
+Es otro hipervisor de código abierto. Amazon Web Services lo utilizó durante muchos años. La empresa Citrix vende una versión propia, **XenServer** (durante un tiempo se llamó Citrix Hypervisor).
 
-En resumen, se paga por la inteligencia que transforma un conjunto de servidores virtualizados en un centro de datos elástico, resiliente y fácil de administrar.
+* **Dónde se usa**: servicios en la nube y escritorios virtuales, en los que cada empleado se conecta a un escritorio que está en un servidor.
+* **Licencia**: Xen es gratuito. La versión de Citrix tiene ediciones de pago.
+
+#### Proxmox VE
+
+Es una distribución de Linux basada en Debian que reúne **KVM**, para máquinas virtuales, y **LXC**, para contenedores. Se administra desde una página web, lo que la hace muy cómoda para empezar.
+
+* **Dónde se usa**: pequeñas y medianas empresas, centros educativos y laboratorios.
+* **Licencia**: gratuito y de código abierto. Se puede pagar una suscripción para tener soporte técnico y actualizaciones más probadas.
+
+### ¿Por qué pagan las empresas por un hipervisor?
+
+Si KVM y Proxmox son gratuitos, ¿por qué muchas empresas pagan? Porque lo que compran son las herramientas para gestionar muchos servidores a la vez y la ayuda técnica:
+
+1.  **Gestión centralizada**: todos los servidores y máquinas virtuales se controlan desde un mismo programa.
+2.  **Alta disponibilidad** (*High Availability*, HA): si un servidor se avería, sus máquinas virtuales se inician solas en otro.
+3.  **Migración en caliente** (*Live Migration*): una máquina virtual pasa de un servidor a otro sin apagarse. Permite reparar un servidor sin parar los servicios.
+4.  **Reparto automático de la carga**: si un servidor está muy ocupado, algunas de sus máquinas virtuales se mueven a otro.
+5.  **Soporte técnico**: alguien responde cuando hay un problema grave, a cualquier hora.
+
+Los productos gratuitos ofrecen parte de estas funciones, pero la empresa tiene que saber configurarlas y mantenerlas.

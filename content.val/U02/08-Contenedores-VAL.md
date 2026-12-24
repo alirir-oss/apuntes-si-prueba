@@ -3,56 +3,40 @@ title: "8. Contenidors"
 weight: 8
 ---
 
-## **1. Què és Docker?**
+## 1. Què és Docker?
 
-Docker és una **plataforma de contenidorització** que permet empaquetar, distribuir i executar aplicacions en **contenidors**. Un contenidor és una unitat lleugera i portable que inclou tot el que cal per a executar una aplicació: codi, entorn d'execució (*runtime*), eines del sistema, biblioteques i configuracions.
+Potser t'ha passat: un programa funciona en el teu ordinador i falla en el d'un company, perquè té una altra versió de Java o li falta una biblioteca. Els **contenidors** resolen aquest problema: són paquets que inclouen l'aplicació i tot el que necessita per a funcionar (biblioteques, eines i configuració). **Docker** és el programa més utilitzat per a crear i executar contenidors.
 
-### **1.1 Característiques principals de Docker**
+### 1.1 Característiques principals
 
-- **Aïllament**: Cada contenidor s'executa de manera independent, sense interferir amb altres contenidors ni amb el sistema amfitrió.
-- **Portabilitat**: Els contenidors es poden executar en qualsevol entorn que tinga Docker instal·lat (Linux, Windows, macOS, núvol, etc.).
-- **Eficiència**: Els contenidors comparteixen el kernel del sistema operatiu de l'amfitrió, cosa que els fa més lleugers que les màquines virtuals.
-- **Escalabilitat**: Facilita l'escalabilitat horitzontal de les aplicacions.
-- **Automatització**: Permet definir infraestructures com a codi (IaC) mitjançant fitxers `Dockerfile`.
+- **Aïllament**: cada contenidor funciona separat dels altres i de la resta de l'equip.
+- **Portabilitat**: el mateix contenidor funciona en qualsevol equip que tinga Docker.
+- **Lleugeresa**: els contenidors utilitzen el nucli del sistema operatiu de l'equip, així que no necessiten un sistema operatiu complet cadascun.
+- **Escalabilitat**: si una aplicació rep moltes visites, es poden arrancar diverses còpies del mateix contenidor.
+- **Automatització**: la recepta per a crear un contenidor s'escriu en un fitxer de text, el `Dockerfile`. Qualsevol que tinga aquest fitxer pot crear-ne un d'igual.
 
----
+## 2. Contenidors i màquines virtuals
 
-## **2. Comparació entre Docker i Màquines Virtuals (VM)**
+Una **màquina virtual** imita un ordinador complet i porta dins el seu propi sistema operatiu. Un **contenidor** només porta l'aplicació i les seues dependències, i utilitza el nucli de l'equip en què s'executa. En aquesta taula es veuen les conseqüències:
 
-### **2.1 Docker (Contenidors)**
+| | Contenidors | Màquines virtuals |
+| --- | --- | --- |
+| Sistema operatiu | Compartixen el nucli de l'equip | Cadascuna té el seu complet |
+| Memòria i disc | Poc | Molt |
+| Temps d'arrancada | Segons | Prop d'un minut o més |
+| Aïllament | Menor: compartixen el nucli | Major: cadascuna té el seu maquinari virtual |
+| Quan utilitzar-los | Per a provar i desplegar aplicacions | Per a provar un altre sistema operatiu o quan fa falta més separació |
 
-- **Arquitectura**: Comparteix el kernel del sistema operatiu de l'amfitrió.
-- **Rendiment**: Més ràpid i lleuger, ja que no requereix un sistema operatiu complet per contenidor.
-- **Recursos**: Consumeix menys CPU, RAM i emmagatzematge.
-- **Aïllament**: Aïllament a nivell de processos (menys segur que les VM, però suficient per a la majoria de casos d'ús).
-- **Ús típic**: Aplicacions de microserveis, entorns de desenvolupament, desplegaments en el núvol.
+## 3. Conceptes de Docker
 
-### **2.2 Màquines Virtuals (VM)**
+Abans de continuar cal distingir dues paraules que es confonen sovint:
 
-- **Arquitectura**: Requereix un sistema operatiu complet (*guest OS*) per a cada VM.
-- **Rendiment**: Més lent i pesat a causa de la virtualització completa del maquinari.
-- **Recursos**: Consumeix més CPU, RAM i emmagatzematge.
-- **Aïllament**: Aïllament complet a nivell de maquinari (més segur).
-- **Ús típic**: Execució de múltiples sistemes operatius en un mateix maquinari, entorns de prova, servidors complets.
+- Una **imatge** és la plantilla: un paquet que no canvia, amb l'aplicació ja preparada.
+- Un **contenidor** és una imatge en funcionament. A partir d'una sola imatge es poden arrancar molts contenidors.
 
-| **Aspecte**             | **Docker (Contenidors)**        | **Màquines Virtuals (VM)**    |
-| ----------------------- | -------------------------------- | ------------------------------ |
-| **Sistema Operatiu**   | Comparteix el kernel de l'amfitrió | Requereix un SO complet        |
-| **Rendiment**         | Alt (lleuger)                    | Baix (pesat)                  |
-| **Consum de Recursos** | Baix                             | Alt                           |
-| **Aïllament**         | A nivell de processos              | A nivell de maquinari            |
-| **Temps d'Inici**    | Segons                         | Minuts                        |
-| **Portabilitat**        | Alta                             | Mitjana (depén de l'hipervisor) |
-| **Ús Típic**          | Microserveis, desenvolupament       | Entorns complets, servidors |
+### 3.1 Publicar ports
 
-
----
-
-## **3. Conceptes Clau en Docker**
-
-### **3.1 Vinculació de Ports**
-
-La **vinculació de ports** (*port binding*) permet associar un port del contenidor a un port de l'amfitrió, cosa que facilita l'accés des de l'exterior als serveis que s'executen dins del contenidor.
+Un programa que rep connexions de la xarxa, com un servidor web, *escolta* en un **port**, un número que l'identifica dins de l'equip. Els ports d'un contenidor no es veuen des de fora. Per a accedir-hi cal **publicar-los**, és a dir, associar un port de l'equip amb un del contenidor.
 
 **Exemple:**
 
@@ -61,39 +45,29 @@ La **vinculació de ports** (*port binding*) permet associar un port del conteni
 docker run -p 8080:80 nginx
 ```
 
-- **`-p 8080:80`**: El port `80` del contenidor s'exposa en el port `8080` de l'amfitrió.
+- **`-p 8080:80`**: el que arriba al port `8080` de l'equip s'envia al port `80` del contenidor. L'ordre és sempre `equip:contenidor`. En aquest exemple, la web s'obri en `http://localhost:8080`.
 
-**Casos d'ús:**
+S'utilitza, per exemple, per a obrir en el navegador un servidor web o per a connectar el teu programa a una base de dades que està en un contenidor.
 
-- Executar un servidor web (p. ex. Nginx, Apache) i accedir-hi des del navegador.
-- Exposar API o bases de dades per al desenvolupament local.
+### 3.2 Volums
 
----
-
-### **3.2 Volums**
-
-Els **volums** permeten fer persistents les dades generades pels contenidors en el sistema de fitxers de l'amfitrió o en un emmagatzematge extern. Això és útil per a bases de dades, fitxers de configuració o qualsevol dada que haja de persistir després que el contenidor s'ature.
+Quan s'esborra un contenidor, s'esborra tot el que hi ha dins. Un **volum** és un espai d'emmagatzematge que està **fora** del contenidor. El que s'hi guarda es conserva encara que el contenidor desaparega.
 
 **Exemple:**
 
 ```bash
 # Crear un volum i muntar-lo en un contenidor
 docker volume create my_volume
-docker run -v my_volume:/data my_container
+docker run -v my_volume:/data my_image
 ```
 
-- **`-v my_volume:/data`**: Munta el volum `my_volume` en el directori `/data` del contenidor.
+- **`-v my_volume:/data`**: el volum `my_volume` apareix dins del contenidor com el directori `/data`.
 
-**Casos d'ús:**
+S'utilitza per a guardar les dades d'una base de dades o per a compartir fitxers entre diversos contenidors.
 
-- Emmagatzemar les dades de bases de dades (p. ex. MySQL, PostgreSQL).
-- Compartir fitxers entre contenidors.
+### 3.3 Xarxes
 
----
-
-### **3.3 Xarxes**
-
-Docker proporciona xarxes virtuals perquè els contenidors puguen comunicar-se entre si i amb l'exterior. Per defecte, els contenidors es connecten a una xarxa anomenada `bridge`, però també es poden crear xarxes personalitzades.
+Docker crea xarxes virtuals perquè els contenidors es comuniquen entre ells i amb l'exterior. Si no s'indica una altra cosa, els connecta a una xarxa anomenada `bridge`. També es poden crear xarxes pròpies. En aquestes, un contenidor pot trobar-ne un altre **pel seu nom**, sense saber la seua adreça IP.
 
 **Exemple:**
 
@@ -106,18 +80,13 @@ docker run --network my_network --name container1 nginx
 docker run --network my_network --name container2 nginx
 ```
 
-- **`--network my_network`**: Connecta els contenidors a la xarxa `my_network`.
+- **`--network my_network`**: connecta el contenidor a la xarxa `my_network`.
 
-**Casos d'ús:**
+S'utilitza quan una aplicació està repartida en diversos contenidors, per exemple la web en un i la base de dades en un altre, i per a separar uns grups de contenidors d'uns altres.
 
-- Comunicació entre microserveis.
-- Aïllament de grups de contenidors.
+### 3.4 Entrar en un contenidor
 
----
-
-### **3.4 Consoles Remotes**
-
-Docker permet accedir al terminal d'un contenidor en execució per a depurar-lo o administrar-lo.
+Es pot obrir un terminal dins d'un contenidor que està funcionant, per exemple per a veure per què falla.
 
 **Exemple:**
 
@@ -126,25 +95,20 @@ Docker permet accedir al terminal d'un contenidor en execució per a depurar-lo 
 docker exec -it my_container bash
 ```
 
-- **`exec -it`**: Executa una ordre interactiva (`-it`) en el contenidor.
-- **`bash`**: Inicia una sessió de Bash (pot ser `sh` en contenidors basats en Alpine).
+- **`exec -it`**: executa una ordre dins del contenidor (`exec`) i et permet escriure-hi (`-it`).
+- **`bash`**: l'ordre que s'executa, en aquest cas la shell Bash. Algunes imatges molt xicotetes, com les basades en Alpine Linux, no la tenen: utilitza `sh` en el seu lloc.
 
-**Casos d'ús:**
+Els canvis que faces a mà dins d'un contenidor es perden en esborrar-lo. Si vols conservar-los, has de canviar la imatge, com s'explica a continuació.
 
-- Depurar aplicacions en execució.
-- Modificar configuracions en temps real.
+### 3.5 Crear imatges pròpies
 
----
-
-### **3.5 Construcció d'Imatges Personalitzades**
-
-Docker permet crear imatges personalitzades mitjançant un fitxer `Dockerfile`. Aquest fitxer defineix els passos per a construir la imatge, com ara instal·lar dependències, copiar fitxers i configurar l'entorn.
+Per a crear una imatge s'escriu un fitxer anomenat **`Dockerfile`**, que conté els passos: de quina imatge es partix, què s'instal·la, quins fitxers es copien i quin programa s'executa.
 
 **Exemple de `Dockerfile`:**
 
 ```dockerfile
 # Utilitzar una imatge base
-FROM ubuntu:22.04
+FROM ubuntu:26.04
 
 # Instal·lar dependències
 RUN apt-get update && apt-get install -y python3
@@ -166,16 +130,11 @@ docker build -t my_custom_image .
 docker run my_custom_image
 ```
 
-- **`docker build -t my_custom_image .`**: Construeix una imatge anomenada `my_custom_image` utilitzant el `Dockerfile` del directori actual.
+- **`docker build -t my_custom_image .`**: construïx la imatge i li posa el nom `my_custom_image`. El punt del final indica que el `Dockerfile` està en el directori actual.
 
-**Casos d'ús:**
+Així pots preparar un entorn de desenvolupament igual per a tot l'equip o distribuir una aplicació amb tot el que necessita.
 
-- Crear entorns de desenvolupament reproduïbles.
-- Desplegar aplicacions amb totes les seves dependències.
-
----
-
-## **4. Arquitectura de Docker vs. Màquines Virtuals**
+## 4. Esquemes
 
 ```mermaid
 graph TD
@@ -203,14 +162,9 @@ graph TD
     style J fill:#fff3e0
 ```
 
-**Explicació:**
+Els contenidors compartixen el nucli de l'equip. En canvi, cada màquina virtual porta el seu sistema operatiu complet i per això consumix més.
 
-- **Docker**: Els contenidors comparteixen el kernel del sistema amfitrió, cosa que els fa lleugers.
-- **VM**: Cada VM requereix un sistema operatiu complet (*guest OS*), cosa que consumeix més recursos.
-
----
-
-### **4.1 Flux de Treball amb Docker**
+### 4.1 Passos per a treballar amb Docker
 
 ```mermaid
 flowchart TD
@@ -224,125 +178,118 @@ flowchart TD
     F --> I[Comunicació entre Contenidors]
 ```
 
-**Explicació:**
+1. S'escriu un `Dockerfile`.
+2. Es construïx la imatge amb `docker build`.
+3. S'arranca un contenidor amb `docker run`.
+4. En arrancar-lo, s'indiquen els ports, els volums i les xarxes que necessita.
 
-1. Es defineix un `Dockerfile` per a crear una imatge personalitzada.
-2. Es construeix la imatge amb `docker build`.
-3. S'executa un contenidor a partir de la imatge.
-4. Es configuren els ports, els volums i les xarxes segons calga.
+## 5. Què és Docker Compose?
 
-## **5. Què és Docker Compose?**
+Una aplicació sol necessitar diversos contenidors, per exemple una web i la seua base de dades. Arrancar-los un per un amb `docker run`, cadascun amb les seues opcions, és lent i és fàcil equivocar-se. **Docker Compose** permet descriure'ls tots en un sol fitxer de text i arrancar-los amb una sola ordre. El fitxer s'escriu en **YAML**, un format en què el sagnat (els espais al principi de la línia) indica què està dins de què.
 
-Docker Compose és una **eina d'orquestració** que permet definir i gestionar aplicacions multicontenidor mitjançant un fitxer YAML (`docker-compose.yml`). En lloc d'executar i configurar cada contenidor individualment amb ordres `docker run`, Compose simplifica el procés agrupant tots els serveis, xarxes, volums i configuracions en un sol fitxer. Això facilita el desplegament, l'escalabilitat i la gestió d'entorns complexos amb una sola ordre.
+### 5.1 Com s'utilitza
 
----
-
-### **5.1 Com s'utilitza Docker Compose?**
-
-1. **Definir el fitxer `docker-compose.yml`**: En aquest fitxer s'especifiquen els serveis (contenidors), les xarxes, els volums i altres configuracions necessàries per a l'aplicació. Cada servei es defineix com un bloc dins del fitxer, amb opcions com la imatge que s'ha d'utilitzar, els ports, els volums, les variables d'entorn, etc.
+1. **Escriure el fitxer `compose.yaml`.** Cada contenidor de l'aplicació s'anomena ací **servei**. De cadascun s'indica la imatge, els ports, els volums i les variables d'entorn.
 
 **Exemple bàsic**:
 ```yaml
-   version: "3.8"
    services:
      web:
-       image: nginx\:latest
+       image: nginx:1.30
        ports:
          - "8080:80"
        volumes:
          - ./html:/usr/share/nginx/html
      db:
-       image: postgres:13
+       image: postgres:18
        environment:
          POSTGRES_PASSWORD: mysecretpassword
        volumes:
-         - postgres_data:/var/lib/postgresql/data
+         - postgres_data:/var/lib/postgresql
 
    volumes:
      postgres_data:
 ```
 
-- **`services`**: Defineix els contenidors que formaran part de l'aplicació (p. ex. `web` i `db`).
-- **`ports`**: Associa ports del contenidor a ports de l'amfitrió.
-- **`volumes`**: Fa persistents les dades o munta directoris locals.
-- **`environment`**: Configura variables d'entorn per al contenidor.
+- **`services`**: els contenidors de l'aplicació. Ací n'hi ha dos, `web` i `db`.
+- **`ports`**: els ports que es publiquen.
+- **`volumes`**: els volums o carpetes que es connecten al contenidor.
+- **`environment`**: les **variables d'entorn**, valors de configuració que rep el programa en arrancar, com una contrasenya.
 
-2. **Iniciar els serveis**: Una vegada definit el fitxer, s'executa l'ordre següent per a crear i iniciar tots els contenidors:
+> En Internet veuràs exemples amb el nom antic del fitxer (`docker-compose.yml`), amb una línia `version:` al principi i amb l'ordre `docker-compose`, amb guionet. Són de la versió 1 de Compose, que ja no es manté. Ara s'escriu `docker compose`, amb un espai, i la línia `version:` no fa falta.
+
+2. **Arrancar els serveis.** En el directori on està el fitxer s'executa:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
-- **`-d`**: Executa els contenidors en segon pla (mode _detached_).
+- **`-d`** (*detached*): els contenidors funcionen en segon pla i el terminal queda lliure.
 
 3. **Gestionar els serveis**:
     
-- **Aturar els serveis**:
+- Aturar-los i esborrar els contenidors:
 ```bash
-docker-compose down
+docker compose down
 ```
         
-- **Veure els registres (logs)**:
+- Veure els registres (*logs*), on cada programa anota el que fa i els errors:
 ```bash
-docker-compose logs
+docker compose logs
 ```
         
-- **Escalar serveis** (p. ex. 3 instàncies de `web`):
+- Arrancar diverses còpies d'un servei, en aquest cas 3 de `web`:
 ```bash
-docker-compose up -d --scale web=3
+docker compose up -d --scale web=3
 ```
+
+  Amb `"8080:80"` aquesta ordre falla, perquè les tres còpies no poden utilitzar alhora el port 8080. Escriu només `"80"` en `ports` i Docker assignarà a cada còpia un port lliure. Per a veure quins són, utilitza `docker compose ps`.
         
-4. **Reconstruir les imatges** (si hi ha canvis en el `Dockerfile`):
+4. **Reconstruir les imatges** quan canvia el `Dockerfile`:
 ```bash
-docker-compose build
+docker compose build
 ``` 
 
----
+### 5.2 Per a què s'utilitza
 
-### **5.2 Casos d'ús típics**
+- **Desenvolupament**: arrancar en el teu equip l'aplicació completa (web, base de dades…) amb una ordre.
+- **Proves**: crear un entorn net, fer les proves i esborrar-lo.
+- **Servidors xicotets**: publicar una aplicació en un sol servidor. Per a repartir-la entre molts servidors s'utilitzen eines més complexes, com Kubernetes.
 
-- **Desenvolupament local**: Desplegar entorns complets (p. ex. base de dades + backend + frontend) amb una sola ordre.
-- **Proves**: Crear entorns aïllats per a proves d'integració.
-- **Producció**: Desplegar aplicacions multicontenidor en servidors (encara que per a entorns crítics es recomana utilitzar eines com Kubernetes o Docker Swarm).
+## 6. Resum d'ordres
 
----
-
-## **6. Taula Resum: Ordres de Docker i Dockerfile**
-
-Ordres típiques de Docker i Dockerfile
-
-| **Categoria**                | **Ordre/Instrucció**                   | **Descripció**                                                                    |
+| Categoria                    | Ordre o instrucció                        | Descripció                                                                         |
 | ---------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Gestió de Contenidors**  | `docker run [imatge]`                     | Crea i executa un contenidor a partir d'una imatge.                                     |
-|                              | `docker run -d [imatge]`                  | Executa el contenidor en segon pla (_detached_).                               |
-|                              | `docker run -p 8080:80 [imatge]`          | Associa el port 80 del contenidor al 8080 de l'amfitrió.                           |
-|                              | `docker run -v /host:/container [imatge]` | Munta un volum de l'amfitrió en el contenidor.                                   |
+| **Contenidors**              | `docker run [imatge]`                     | Crea i arranca un contenidor a partir d'una imatge.                                |
+|                              | `docker run -d [imatge]`                  | L'arranca en segon pla.                                                            |
+|                              | `docker run -p 8080:80 [imatge]`          | Publica el port 80 del contenidor en el 8080 de l'equip.                           |
+|                              | `docker run -v /host:/container [imatge]` | Connecta una carpeta de l'equip a una carpeta del contenidor.                      |
 |                              | `docker ps`                               | Llista els contenidors en execució.                                               |
-|                              | `docker ps -a`                            | Llista tots els contenidors (inclosos els aturats).                           |
+|                              | `docker ps -a`                            | Llista tots els contenidors, també els aturats.                                    |
 |                              | `docker stop [id/nom]`                 | Atura un contenidor.                                                             |
 |                              | `docker start [id/nom]`                | Inicia un contenidor aturat.                                                     |
 |                              | `docker rm [id/nom]`                   | Elimina un contenidor.                                                             |
-|                              | `docker exec -it [id] bash`               | Accedeix al terminal d'un contenidor en execució.                                |
-| **Gestió d'Imatges**      | `docker build -t [nom] .`              | Construeix una imatge a partir d'un `Dockerfile` del directori actual.                |
-|                              | `docker images`                           | Llista totes les imatges locals.                                                  |
-|                              | `docker pull [imatge]`                    | Descarrega una imatge de Docker Hub.                                              |
-|                              | `docker push [imatge]`                    | Puja una imatge a un registre (p. ex. Docker Hub).                                    |
-|                              | `docker rmi [imatge]`                     | Elimina una imatge local.                                                          |
-| **Xarxes i Volums**        | `docker network ls`                       | Llista totes les xarxes de Docker.                                                   |
-|                              | `docker network create [nom]`          | Crea una xarxa personalitzada.                                                        |
-|                              | `docker volume ls`                        | Llista tots els volums.                                                         |
+|                              | `docker exec -it [id] bash`               | Obri un terminal dins d'un contenidor.                                             |
+| **Imatges**                  | `docker build -t [nom] .`                 | Construïx una imatge amb el `Dockerfile` del directori actual.                     |
+|                              | `docker images`                           | Llista les imatges descarregades en l'equip.                                       |
+|                              | `docker pull [imatge]`                    | Descarrega una imatge de Docker Hub.                                               |
+|                              | `docker push [imatge]`                    | Puja una imatge a un registre, com Docker Hub.                                     |
+|                              | `docker rmi [imatge]`                     | Esborra una imatge de l'equip.                                                     |
+| **Xarxes i volums**          | `docker network ls`                       | Llista les xarxes de Docker.                                                       |
+|                              | `docker network create [nom]`             | Crea una xarxa.                                                                    |
+|                              | `docker volume ls`                        | Llista els volums.                                                                 |
 |                              | `docker volume create [nom]`           | Crea un volum.                                                                   |
-| **Docker Compose**           | `docker-compose up -d`                    | Inicia en segon pla tots els serveis definits en `docker-compose.yml`.     |
-|                              | `docker-compose down`                     | Atura i elimina els contenidors, les xarxes i els volums definits en el fitxer.     |
-|                              | `docker-compose logs`                     | Mostra els registres (logs) de tots els serveis.                                           |
-|                              | `docker-compose build`                    | Reconstrueix les imatges dels serveis si hi ha canvis en els `Dockerfile`.      |
-| **Instruccions Dockerfile** | `FROM [imatge]`                           | Defineix la imatge base per a construir la nova imatge.                              |
-|                              | `RUN [ordre]`                           | Executa una ordre durant la construcció de la imatge (p. ex. instal·lar paquets).   |
-|                              | `COPY [origen] [destinació]`                 | Copia fitxers de l'amfitrió al contenidor.                                        |
-|                              | `ADD [origen] [destinació]`                  | Semblant a `COPY`, però també admet URL i descompressió automàtica.            |
-|                              | `WORKDIR [directori]`                    | Estableix el directori de treball dins del contenidor.                          |
-|                              | `ENV [variable]=valor`                    | Defineix una variable d'entorn en el contenidor.                                   |
-|                              | `CMD [ordre]`                           | Defineix l'ordre per defecte que s'executarà en iniciar el contenidor.           |
-|                              | `ENTRYPOINT [ordre]`                    | Configura el punt d'entrada del contenidor (semblant a `CMD`, però més flexible). |
-|                              | `EXPOSE [port]`                         | Declara en quins ports escolta el contenidor (no els associa a l'amfitrió).             |
-|                              | `VOLUME [directori]`                     | Crea un punt de muntatge per a un volum en el contenidor.                         |
+| **Docker Compose**           | `docker compose up -d`                    | Arranca en segon pla els serveis del fitxer.                                       |
+|                              | `docker compose down`                     | Atura els serveis i esborra els seus contenidors i xarxes. Els volums es conserven. |
+|                              | `docker compose logs`                     | Mostra els registres dels serveis.                                                 |
+|                              | `docker compose build`                    | Reconstruïx les imatges si ha canviat algun `Dockerfile`.                          |
+| **Dockerfile**               | `FROM [imatge]`                           | Imatge de la qual es partix.                                                       |
+|                              | `RUN [ordre]`                             | Executa una ordre en construir la imatge, per exemple per a instal·lar un programa. |
+|                              | `COPY [origen] [destinació]`              | Copia fitxers de l'equip a la imatge.                                              |
+|                              | `ADD [origen] [destinació]`               | Com `COPY`, però també descarrega des d'una URL i descomprimix fitxers.            |
+|                              | `WORKDIR [directori]`                     | Directori de treball dins de la imatge.                                            |
+|                              | `ENV [variable]=valor`                    | Definix una variable d'entorn.                                                     |
+|                              | `CMD [ordre]`                             | Ordre que s'executa en arrancar el contenidor. Es pot canviar en `docker run`.     |
+|                              | `ENTRYPOINT [ordre]`                      | Programa que s'executa sempre en arrancar. El que s'escriga al final de `docker run` se li passa com a argument. |
+|                              | `EXPOSE [port]`                           | Indica en quin port escolta l'aplicació. No el publica.                            |
+|                              | `VOLUME [directori]`                      | Indica que un directori s'ha de guardar en un volum.                               |

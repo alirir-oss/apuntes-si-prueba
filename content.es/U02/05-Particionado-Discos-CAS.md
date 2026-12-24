@@ -1,99 +1,70 @@
 ---
-title: 5. Particionado de discos
+title: "5. Particionado de discos"
 weight: 5
 ---
 
-# **Particionado de Disco: Conceptos y Tipos**
+# Particionado de discos
 
----
+## 1. ¿Qué es particionar un disco?
 
-## **1. ¿Qué es el particionado de disco?**
-El **particionado de disco** es el proceso de dividir un disco duro (HDD/SSD) en secciones lógicas independientes llamadas **particiones**. Cada partición puede:
-- Contener un **sistema de archivos** diferente (NTFS, ext4, FAT32, etc.).
-- Almacenar datos o sistemas operativos de forma aislada.
-- Ser gestionada como una unidad separada (ej: `C:`, `D:`, `/home`, `/boot`).
+**Particionar** es dividir un disco en partes independientes, llamadas **particiones**. El sistema operativo trata cada partición como si fuera un disco distinto: en Windows aparecen como `C:`, `D:`… y en Linux se asocian a directorios como `/` o `/home`. Cada una tiene su propio sistema de archivos.
 
-**Ventajas:**
-- Organizar datos de manera eficiente.
-- Instalar múltiples sistemas operativos en un mismo disco.
-- Mejorar el rendimiento (ej: separar el sistema de los datos de usuario).
-- Facilitar copias de seguridad o recuperaciones.
+Sirve para:
 
----
+- instalar varios sistemas operativos en un mismo disco;
+- separar el sistema de los datos personales. Así se puede reinstalar el sistema sin perder los documentos;
+- hacer copias de seguridad solo de la parte que interesa.
 
-## **2. Tipos de Particiones**
+Una partición no protege de una avería: si el disco se rompe, se pierden todas.
 
-### **2.1. Particiones Primarias**
-- **Definición:** Particiones principales que pueden contener directamente un sistema operativo o datos.
-- **Límite:**
-  - **MBR (Master Boot Record):** Máximo **4 particiones primarias** por disco.
-  - **GPT (GUID Partition Table):** Hasta **128 particiones primarias** (sin límite práctico).
-- **Uso típico:**
-  - En Windows: La partición del sistema (ej: `C:`) suele ser primaria.
-  - En Linux: `/boot` o `/` pueden ser primarias.
-- **Características:**
-  - Se crean directamente en la tabla de particiones del disco.
-  - No pueden subdividirse (a menos que se conviertan en extendidas).
+## 2. Tipos de particiones
 
----
+Cuántas particiones se pueden crear, y de qué tipo, depende de cómo esté organizado el disco. Hay dos esquemas, **MBR** (el antiguo) y **GPT** (el actual), que se comparan en el apartado 3.
 
-### **2.2. Partición Extendida**
-- **Definición:** Una partición **especial** que actúa como un contenedor para **particiones lógicas**.
-- **Límite:**
-  - Solo **1 partición extendida** por disco (en MBR).
-  - No existe en GPT (allí todas son primarias).
-- **Uso típico:**
-  - Permite superar el límite de 4 particiones en discos MBR.
-  - En Linux, se usa para crear múltiples particiones lógicas (ej: `/home`, `/var`).
-- **Características:**
-  - No puede almacenar datos directamente; solo contiene particiones lógicas.
-  - Ocupa una de las 4 ranuras de particiones primarias en MBR.
+### 2.1. Particiones primarias
 
----
-### **2.3. Particiones Lógicas**
-- **Definición:** Particiones creadas **dentro de una partición extendida**.
-- **Límite:**
-  - En MBR: Ilimitadas en teoría (pero dependen del espacio en la extendida).
-  - En GPT: No aplicable (todas son primarias).
-- **Uso típico:**
-  - En Linux: Particiones como `/home`, `/usr`, o `swap` suelen ser lógicas.
-  - En Windows: Menos común, pero puede usarse para unidades de datos (ej: `D:`).
-- **Características:**
-  - No son accesibles directamente por el BIOS/UEFI (requieren un gestor de arranque como GRUB).
-  - Se numeran a partir de **5** en Linux (ej: `/dev/sda5`, `/dev/sda6`).
+Son las normales: pueden contener un sistema operativo o datos.
 
----
-## **3. Esquemas de Particionado**
+- En un disco **MBR** puede haber **4** como máximo.
+- En un disco **GPT** puede haber hasta **128**, y todas son de este tipo.
 
-### **3.1. MBR (Master Boot Record)**
-- **Estructura:**
-  - Tabla de particiones en los primeros **512 bytes** del disco.
-  - Soporta discos hasta **2 TB** (limitación de direccionamiento).
-- **Particiones:**
-  - Máximo **4 primarias** (o 3 primarias + 1 extendida con múltiples lógicas).
-- **Uso:**
-  - Equipos con firmware **BIOS** (o UEFI en modo de compatibilidad **CSM**).
-  - Windows solo arranca desde un disco MBR en modo BIOS; en modo UEFI necesita GPT.
-  - Hoy se sigue usando en discos pequeños, memorias USB y equipos antiguos.
+### 2.2. Partición extendida
 
----
-### **3.2. GPT (GUID Partition Table)**
-- **Estructura:**
-  - Usa **GUIDs** (Identificadores Únicos Globales) para particiones.
-  - Soporta discos de **hasta 8 ZiB** (prácticamente ilimitado).
-- **Particiones:**
-  - Hasta **128 particiones primarias** (sin necesidad de extendidas/lógicas).
-- **Uso:**
-  - Es el esquema de los sistemas modernos y el que utiliza el firmware **UEFI**.
-  - **Windows** solo arranca desde un disco GPT en modo UEFI. Windows 11 exige UEFI y, por tanto, GPT en el disco del sistema.
-  - **Linux** puede arrancar desde GPT tanto en UEFI como en BIOS *legacy*: en BIOS, GRUB necesita una pequeña partición **BIOS boot** (unos 1 MB, sin sistema de archivos).
-  - Cualquier sistema operativo actual puede leer y escribir en discos GPT **de datos**, aunque no arranque desde ellos.
-  - Incluye **copia de seguridad** de la tabla de particiones al final del disco y un **MBR protector** al principio, para que las herramientas antiguas no vean el disco como vacío.
+Solo existe en discos **MBR** y se inventó para superar el límite de 4 particiones. Es una partición especial que no guarda datos: funciona como una caja en la que se crean otras particiones, las lógicas.
 
----
-## **4. Particionado Típico en Windows**
+Ocupa uno de los 4 puestos disponibles y solo puede haber una por disco.
 
-### **4.1. Disco MBR (Legacy BIOS)**
+### 2.3. Particiones lógicas
+
+Son las que se crean **dentro de la partición extendida**. Puede haber muchas más de 4, y se suelen usar para datos: `D:` en Windows, o `/home` y `swap` en Linux.
+
+En Linux se numeran a partir del **5** (`/dev/sda5`, `/dev/sda6`…), porque los números del 1 al 4 están reservados para las primarias y la extendida.
+
+La BIOS no puede arrancar directamente desde una partición lógica. Hace falta un gestor de arranque, como GRUB, que sí sabe leerlas.
+
+## 3. Esquemas de particionado
+
+### 3.1. MBR (Master Boot Record)
+
+- La tabla de particiones está en el primer sector del disco, que ocupa **512 bytes**.
+- Admite discos de hasta **2 TB**.
+- Permite 4 particiones primarias, o 3 primarias y 1 extendida con varias lógicas dentro.
+- Se usa en equipos con **BIOS**, o con UEFI en modo de compatibilidad (**CSM**). Windows solo arranca desde un disco MBR en modo BIOS.
+- Hoy se encuentra en equipos antiguos, discos pequeños y memorias USB.
+
+### 3.2. GPT (GUID Partition Table)
+
+- Cada partición tiene un identificador único, llamado **GUID**.
+- Admite discos de hasta **8 ZiB**, muchísimo más grandes que los que existen hoy.
+- Permite hasta **128** particiones, sin necesidad de extendidas ni lógicas.
+- Guarda una **copia de la tabla de particiones** al final del disco, por si se estropea la primera.
+- Al principio incluye un **MBR protector**, para que los programas antiguos no crean que el disco está vacío.
+- Es el esquema que utiliza la **UEFI**. Windows solo arranca desde un disco GPT en modo UEFI, y Windows 11 lo exige.
+- Linux puede arrancar desde GPT tanto con UEFI como con BIOS. En este último caso, GRUB necesita una pequeña partición **BIOS boot** de 1 MB.
+
+## 4. Particionado habitual en Windows
+
+### 4.1. Disco MBR (con BIOS)
 
  | Partición | Tipo       | Sistema de Archivos | Uso                                   |
  |-----------|------------|---------------------|---------------------------------------|
@@ -103,14 +74,12 @@ El **particionado de disco** es el proceso de dividir un disco duro (HDD/SSD) en
  | 4         | Extendida  | -                   | Contenedor                            |
  | 5         | Lógica     | NTFS                | Datos (D:)                            |
 
-
 - **Notas:**
   - El instalador de Windows crea él mismo la partición **Reservada para el sistema** (unos cientos de MB, según la versión), que contiene los archivos de arranque, y una partición **oculta de recuperación**.
   - La partición desde la que arranca el BIOS (la **activa**) **debe ser primaria**.
   - Como ya hay 3 primarias, para añadir más de una partición de datos hay que usar una **extendida** con particiones **lógicas** dentro.
 
----
-### **4.2. Disco GPT (UEFI)**
+### 4.2. Disco GPT (con UEFI)
  | Partición | Tipo       | Sistema de Archivos | Uso                     |
  |-----------|------------|---------------------|-------------------------|
  | 1         | Primaria   | FAT32               | EFI System Partition (ESP) |
@@ -125,13 +94,12 @@ El **particionado de disco** es el proceso de dividir un disco duro (HDD/SSD) en
   - **MSR (Microsoft Reserved):** 16 MB reservados para uso interno de Windows. No tiene sistema de archivos y no aparece en el *Administrador de discos*.
   - En GPT no existen extendidas ni lógicas: la palabra «primaria» se usa aquí solo para compararlo con MBR.
 
----
-## **5. Particionado Típico en Linux**
+## 5. Particionado habitual en Linux
 
-### **5.1. Disco MBR (Legacy BIOS)**
+### 5.1. Disco MBR (con BIOS)
  | Partición | Tipo       | Sistema de Archivos | Punto de Montaje | Uso                     |
  |-----------|------------|---------------------|------------------|-------------------------|
- | 1         | Primaria   | ext4                | /boot            | Kernel y arranque       |
+ | 1         | Primaria   | ext4                | /boot            | Núcleo y arranque       |
  | 2         | Extendida  | -                   | -                | Contenedor             |
  | 5         | Lógica     | ext4                | /                | Sistema raíz           |
  | 6         | Lógica     | ext4                | /home            | Datos de usuario        |
@@ -139,27 +107,23 @@ El **particionado de disco** es el proceso de dividir un disco duro (HDD/SSD) en
 
 - **Notas:**
   - `/boot` suele ser primaria para evitar problemas con el BIOS.
-  - `swap` es opcional (recomendada si no hay suficiente RAM).
+  - `swap` es opcional. Conviene crearla si el equipo tiene poca RAM.
 
----
-### **5.2. Disco GPT (UEFI)**
+### 5.2. Disco GPT (con UEFI)
  | Partición | Tipo       | Sistema de Archivos | Punto de Montaje | Uso                     |
  |-----------|------------|---------------------|------------------|-------------------------|
  | 1         | Primaria   | FAT32               | /boot/efi        | EFI System Partition    |
- | 2         | Primaria   | ext4                | /boot            | Kernel                 |
+ | 2         | Primaria   | ext4                | /boot            | Núcleo                 |
  | 3         | Primaria   | ext4                | /                | Sistema raíz           |
  | 4         | Primaria   | ext4                | /home            | Datos de usuario        |
  | 5         | Primaria   | swap                | -                | Memoria virtual        |
 
 - **Notas:**
-  - **ESP (`/boot/efi`):** Obligatoria para UEFI (compartida con Windows en dual-boot).
-  - No hay límite de particiones primarias.
+  - **ESP (`/boot/efi`)**: obligatoria en UEFI. Si también está instalado Windows, los dos sistemas comparten la misma.
+  - No todas son imprescindibles. Muchas instalaciones de Linux solo tienen la ESP y `/`.
 
----
-## **6. Herramientas para Particionar**
- | Sistema   | Herramienta (CLI)       | Herramienta (GUI)          |
+## 6. Herramientas para particionar
+ | Sistema   | En la terminal           | Con interfaz gráfica       |
  |-----------|--------------------------|----------------------------|
  | Windows   | `diskpart`               | Administrador de discos    |
  | Linux     | `fdisk`, `gdisk`, `parted` | GParted, KDE Partition Manager |
-
----

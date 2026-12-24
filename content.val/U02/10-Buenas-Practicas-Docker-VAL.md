@@ -1,102 +1,108 @@
 ---
-title: "10. Bones Pràctiques amb Docker"
+title: "10. Bones pràctiques amb Docker"
 weight: 10
 ---
 
-# En què consisteix
-El Dockerfile és un fitxer que, com indica el seu nom, s'encarrega de fixar les ordres que s'han d'executar dins d'una imatge de Docker per a configurar-la.
+# 10. Bones pràctiques amb Docker
 
-Aquestes instruccions no difereixen gaire de les que es farien en un servidor Linux per a la seva configuració bàsica, però queden resumides dins d'aquest fitxer.
+## Repàs: el Dockerfile
+Com has vist en l'apartat anterior, el **Dockerfile** conté les instruccions per a crear una imatge. S'assemblen molt als passos que seguiries per a configurar un servidor Linux a mà, però escrits en un fitxer.
 
-El primer que se sol fer dins d'un Dockerfile és marcar un punt de partida per a crear la imatge. Aquest punt de partida sol ser una altra imatge de Docker de base, i s'indica dins del fitxer mitjançant la paraula reservada `FROM`.
+La primera instrucció és sempre `FROM`, que indica la imatge de la qual es partix.
 
-Una vegada indicada la imatge de base de la qual es vol partir, s'hi poden afegir noves instruccions que modifiquen i adapten a les nostres necessitats la imatge que estem creant: des d'afegir biblioteques fins a instal·lar els programes que necessitem per a l'execució correcta de la nostra aplicació, etc.
+Després s'afigen les que adapten la imatge al que necessitem: instal·lar programes, copiar fitxers, etc.
 
-Algunes ordres útils per a aquest fitxer són les següents:
-- COPY: Igual que l'ordre `cp` de Linux, aquesta ordre copia el fitxer que s'indica, des d'una ubicació del sistema base, a una ruta determinada dins de la imatge.
-- RUN: Aquesta ordre permet executar instruccions de consola dins de la imatge. Cal tindre en compte que aquestes instruccions han de ser coherents amb el sistema base sobre el qual s'executa la construcció de la imatge.
+Les més utilitzades són:
+- **COPY**: copia un fitxer de l'equip a una ruta dins de la imatge. S'assembla a l'ordre `cp` de Linux.
+- **RUN**: executa una ordre dins de la imatge mentre es construïx. Les ordres depenen de la imatge de la qual es partix: en Debian s'instal·la amb `apt-get`, per exemple, i en Alpine amb `apk`.
 
-Aquest seria un exemple de Dockerfile per a muntar un servidor web:
+Aquest Dockerfile crea la imatge d'un servidor web:
 ```Dockerfile
-FROM nginx:latest
-COPY /index.html /usr/share/nginx/html
+FROM nginx:1.30
+COPY index.html /usr/share/nginx/html/
 RUN cat /usr/share/nginx/html/index.html
 ```
 
-# Construcció (build) de la imatge
-Una vegada el Dockerfile està preparat, es construeix la imatge. Per a això cal tindre Docker instal·lat en el sistema i utilitzar l'ordre següent:
+## Construir la imatge
+Amb el Dockerfile acabat es construïx la imatge:
 
 ``` bash
 docker build --pull -t servidorweb:v1 .
 ```
 
-# Repositoris d'imatges de Docker
-Molts desenvolupadors utilitzen imatges de Docker per a publicar els seus projectes i garantir que funcionen en l'equip d'altres persones. De la mateixa manera que hi ha repositoris de codi per a compartir aplicacions en forma de codi, es pot fer el mateix amb les imatges.
+## Publicar una imatge
+Molts desenvolupadors publiquen els seus projectes com a imatges de Docker. Qui les descarrega pot executar el programa sense instal·lar res més.
 
-Serveis com Docker Hub permeten emmagatzemar les teves imatges de Docker de manera gratuïta fins a un cert límit. També disposen de solucions per a empreses amb més prestacions. El procés de pujada seria el següent:
+En Docker Hub es poden guardar imatges gratis fins a un cert límit; també té plans de pagament per a empreses. Per a pujar una imatge:
 
 ```bash
-# Iniciem sessió en el nostre compte des de la consola
-docker login -u <nom-usuari> -p <token-contrasenya> docker.io
+# Iniciem sessió: l'ordre demana la contrasenya o el token
+docker login -u <nom-usuari>
 
-# Una vegada hem iniciat sessió, fem push de la nostra imatge local
-docker push usuari/repositori:etiqueta
+# Posem a la imatge local el nom que tindrà en Docker Hub
+docker tag servidorweb:v1 usuari/repositori:v1
+
+# Pugem la imatge
+docker push usuari/repositori:v1
 ```
 
-# Descarregar i utilitzar una imatge
-Quan volem utilitzar una imatge en el nostre entorn, podem fer un `pull` de la imatge des del repositori d'on la vulguem obtindre. Una vegada fet això, mitjançant un `run` es pot llançar la imatge en l'equip on s'executa Docker.
+No escrigues la contrasenya en la mateixa ordre amb l'opció `-p`: quedaria guardada en l'historial del terminal. És millor utilitzar un ***token***, un codi que crees en el teu compte de Docker Hub i que pots anul·lar quan vulgues.
+
+## Descarregar i utilitzar una imatge
+Amb `docker pull` es descarrega la imatge i amb `docker run` s'arranca un contenidor:
 ```bash
 # Es descarrega la imatge
-docker pull usuari/repositori:etiqueta
+docker pull usuari/repositori:v1
 
 # Es llança la imatge en l'equip
-docker run -d -p 8080:80 usuari/repositori:etiqueta
+docker run -d -p 8080:80 usuari/repositori:v1
 ```
 
-# Bones pràctiques
-A continuació, es recullen una sèrie de bones pràctiques per a elaborar Dockerfiles.
-1. El primer que s'ha d'utilitzar és un **FROM** per a indicar la imatge base.
-2. Les línies es guarden en memòria cau (*cache*); és a dir, si no hi ha cap canvi en les línies anteriors, en tornar a crear la imatge es mantindran les capes existents. Per tant, cal ordenar les ordres de manera que es mantinguen en la memòria cau el màxim de línies possible i així agilitzar la construcció de noves imatges.
-3. No cal copiar els directoris complets de les aplicacions: moltes vegades n'hi ha prou amb copiar el fitxer que s'executarà.
-4. És millor utilitzar **COPY** en lloc d'**ADD**.
-5. En instal·lar paquets, cal mantindre l'update i l'install en la mateixa línia, de manera que utilitzen la mateixa memòria cau.
-6. Amb Debian es pot utilitzar `--no-install-recommends` per a evitar que apt-get instal·le paquets recomanats que no necessitem i que ocupen espai.
-7. També, si s'ha instal·lat alguna cosa, convé esborrar la llista de paquets perquè no ocupe espai de més.
+## Consells per a escriure un Dockerfile
+Docker construïx la imatge per **capes**: cada instrucció del Dockerfile n'afig una. Quan tornes a construir la imatge, reutilitza les capes que no han canviat (les guarda en la **memòria cau**) i només refà des de la primera que canvia. Diversos d'aquests consells servixen per a aprofitar-ho:
+1. **Tria bé la imatge de `FROM`**: com més xicoteta, millor. Busca'n una que ja incloga el que necessites.
+2. **Posa primer el que canvia poc** (instal·lar programes) i al final el que canvia sovint (copiar el teu codi). Així Docker reutilitza més capes i tarda menys.
+3. **Copia només els fitxers necessaris**, no la carpeta sencera del projecte.
+4. **Utilitza `COPY` en lloc d'`ADD`.** `ADD` fa més coses (descarrega d'Internet, descomprimix) i pot donar sorpreses.
+5. **Escriu `apt-get update` i `apt-get install` en la mateixa instrucció `RUN`.** Si van separades, Docker pot reutilitzar una llista de paquets antiga.
+6. En Debian i Ubuntu, afig `--no-install-recommends` per a no instal·lar paquets opcionals que només ocupen espai.
+7. **Esborra la llista de paquets** després d'instal·lar, en la mateixa instrucció:
 ```Dockerfile
 RUN apt-get update && \
     apt-get -y install --no-install-recommends \
-    openjdk-8-jdk \
+    openjdk-21-jdk \
     && rm -rf /var/lib/apt/lists/*
 ```
-8. Especificar sempre la versió de la imatge del **FROM**, ja que així podem evitar errors amb versions noves quan reconstruïm la imatge en el futur.
-9. Si cal construir o compilar fitxers del projecte, és millor fer-ho dins de la imatge de Docker, ja que així ens assegurem que siga compatible allà on vaja.
-10. Utilitzar **WORKDIR** per a fixar el directori de treball dins del projecte. D'aquesta manera evitem confusions i tot queda més clar.
-11. Comprovar les dependències del motor de construcció o compilació abans de construir el codi font; d'aquesta manera ens assegurem que no hi haja errors.
+8. **Fixa la versió de la imatge** en `FROM` (`nginx:1.30` en lloc de `nginx:latest`). Si no, la pròxima vegada que la construïsques pot haver canviat i deixar de funcionar.
+9. **Compila el teu projecte dins de la imatge**, no en el teu equip. Així el resultat no depén del que tinga instal·lat cadascú.
+10. **Utilitza `WORKDIR`** per a indicar el directori de treball. Evita errors amb les rutes.
+11. **Descarrega les dependències abans de copiar el codi.** Si només canvia el codi, no caldrà descarregar-les una altra vegada.
 
-## Construccions en diverses etapes (multi-stage builds)
-Quan s'han de fer construccions dins d'una imatge, de vegades és recomanable utilitzar el *multi-stage*, ja que en el nostre entorn de producció no cal que s'execute el constructor del codi, sinó simplement el codi.
+## Construcció en diverses etapes (*multi-stage builds*)
+Per a compilar un programa calen eines que després no es necessiten per a executar-lo. En Java, per exemple, es compila amb el JDK i Maven, però per a executar n'hi ha prou amb el JRE. Si es deixen en la imatge, aquesta ocupa molt més.
 
-Per tant, el que es fa és una primera etapa (*stage*) que comprova les dependències i construeix el codi i, una vegada acaba, es crea la imatge final exclusivament amb el codi en execució.
+La solució és dividir el Dockerfile en dues **etapes**, cadascuna amb el seu `FROM`. En la primera es compila el programa. La segona partix d'una imatge més xicoteta i copia només el resultat de la primera.
 
 Exemple:
 ```Dockerfile
-FROM maven:3.6-jdk-8-alpine AS builder
+FROM maven:3.10-eclipse-temurin-25-alpine AS builder
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -e -B dependency:resolve
 COPY src ./src
 RUN mvn -e -B package
 
-FROM openjdk:8-jre-alpine
-COPY --from=builder /app/target/app.jar
-CMD ["java", "-jar", "/app.jar"]
+FROM eclipse-temurin:25-jre-alpine
+WORKDIR /app
+COPY --from=builder /app/target/*.jar app.jar
+CMD ["java", "-jar", "app.jar"]
 ```
 
+- **`AS builder`** posa nom a la primera etapa.
+- **`COPY --from=builder`** copia el fitxer `.jar` (el programa ja compilat) des d'aquesta etapa a la imatge final, amb el nom `app.jar`.
+- **Eclipse Temurin** és una distribució gratuïta de Java. La imatge oficial `openjdk` que apareix en molts exemples d'Internet està abandonada.
+
 ## Resum
-Finalment, a manera de resum, aquests serien els punts essencials de bones pràctiques que cal complir en l'elaboració d'un Dockerfile:
-1. Utilitzar sempre la imatge més xicoteta possible.
-2. Aprofitar la memòria cau al màxim.
-3. Assegurar-se que els paquets que s'hagen de construir es construïsquen sempre en Docker.
-
-
-
+1. Utilitza la imatge més xicoteta que et servisca.
+2. Ordena les instruccions per a aprofitar la memòria cau.
+3. Compila sempre dins de Docker.

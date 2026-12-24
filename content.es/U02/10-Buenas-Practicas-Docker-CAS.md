@@ -1,102 +1,108 @@
 ---
-title: 10. Buenas Prácticas con Docker
+title: "10. Buenas prácticas con Docker"
 weight: 10
 ---
 
-# En qué consiste
-El dockerfile es un fichero que como su propio nombre indica se encarga de fijar las ordenes que se han de ejecutar dentro de una imagen docker para la configuración de esta misma.
+# 10. Buenas prácticas con Docker
 
-Estas instrucciones no difieren mucho de las que se harían en un servidor Linux para su configuración básica, pero se dejan resumidas dentro de este fichero.
+## Repaso: el Dockerfile
+Como has visto en el apartado anterior, el **Dockerfile** contiene las instrucciones para crear una imagen. Se parecen mucho a los pasos que seguirías para configurar un servidor Linux a mano, pero escritos en un archivo.
 
-Lo primero que se suele hacer dentro de un dockerfile es marcar un punto de partida para la creación de esta imagen, este punto de partida suele ser otra imagen docker de base, y se indica dentro del fichero mediante la palabra reservada `FROM`.
+La primera instrucción es siempre `FROM`, que indica la imagen de la que se parte.
 
-Una vez indicada la imagen de base de la que se quiere partir se le pueden añadir nuevas instrucciones que modifiquen y adapten a nuestras necesidades la imagen que estamos creando. Desde añadir librerías, instalar programas que necesitemos para la correcta ejecución de nuestra aplicación, etc.
+Después se añaden las que adaptan la imagen a lo que necesitamos: instalar programas, copiar archivos, etc.
 
-Algunos comandos útiles para este fichero son los siguientes:
-- COPY: Al igual que en linux el comando `cp` este comando copia el fichero que se indica en una ubicación del sistema base, a una determinada ruta dentro de la imagen.
-- RUN: Este comando permite ejecutar instrucciones de la consola dentro de la imagen. Hay que tener en cuenta que estas instrucciones tienen que ir en concordancia con el sistema base sobre el que se ejecute la construcción de la imagen.
+Las más usadas son:
+- **COPY**: copia un archivo del equipo a una ruta dentro de la imagen. Se parece a la orden `cp` de Linux.
+- **RUN**: ejecuta una orden dentro de la imagen mientras se construye. Las órdenes dependen de la imagen de la que se parte: en Debian se instala con `apt-get`, por ejemplo, y en Alpine con `apk`.
 
-Este seria un ejemplo de un dockerfile para montar un servidor web:
+Este Dockerfile crea la imagen de un servidor web:
 ```Dockerfile
-FROM nginx:latest
-COPY /index.html /usr/share/nginx/html
+FROM nginx:1.30
+COPY index.html /usr/share/nginx/html/
 RUN cat /usr/share/nginx/html/index.html
 ```
 
-# Build de la imagen
-Una vez se tiene el dockerfile listo es cuando se construye la imagen. Para ello se tiene que tener Docker instalado en el sistema y usar el siguiente comando:
+## Construir la imagen
+Con el Dockerfile terminado se construye la imagen:
 
 ``` bash
 docker build --pull -t servidorweb:v1 .
 ```
 
-# Repositorios de imágenes docker
-Son muchos los desarrolladores que usan imágenes docker para publicar sus proyectos y garantizar su funcionamiento en el equipo de otros. Al igual que existen repositorios de código para compartir aplicaciones a nivel de código, se puede hacer lo mismo con las imágenes.
+## Publicar una imagen
+Muchos desarrolladores publican sus proyectos como imágenes de Docker. Quien las descarga puede ejecutar el programa sin instalar nada más.
 
-Servicios como Docker Hub, permiten almacenar tus imágenes docker de manera gratuita hasta un cierto limite. También disponen de soluciones para empresas con mas prestaciones. El proceso de subida seria el siguiente:
+En Docker Hub se pueden guardar imágenes gratis hasta cierto límite; también tiene planes de pago para empresas. Para subir una imagen:
 
 ```bash
-# Nos logueamos en nuestra cuenta desde la consola
-docker login -u <nombre-usuario> -p <token-contraseña> docker.io
+# Iniciamos sesión: la orden pide la contraseña o el token
+docker login -u <nombre-usuario>
 
-# Una vez logueados hacemos push de nuestra imagen local
-docker push usuario/repositorio:tag
+# Ponemos a la imagen local el nombre que tendrá en Docker Hub
+docker tag servidorweb:v1 usuario/repositorio:v1
+
+# Subimos la imagen
+docker push usuario/repositorio:v1
 ```
 
-# Descargar y usar una imagen
-Cuando queremos usar una imagen en nuestro entorno, lo que podemos hacer es un `pull`de la imagen desde un repositorio desde el que se quiera traer la imagen. Una vez hecho esto, mediante un `run` se puede lanzar la imagen en el equipo donde se esté ejecutando docker.
+No escribas la contraseña en la propia orden con la opción `-p`: quedaría guardada en el historial de la terminal. Es mejor usar un ***token***, un código que creas en tu cuenta de Docker Hub y que puedes anular cuando quieras.
+
+## Descargar y usar una imagen
+Con `docker pull` se descarga la imagen y con `docker run` se arranca un contenedor:
 ```bash
 # Se descarga la imagen
-docker pull usuario/repositorio:tag
+docker pull usuario/repositorio:v1
 
 # Se lanza la imagen en el equipo
-docker run -d -p 8080:80 usuario/repositorio:tag
+docker run -d -p 8080:80 usuario/repositorio:v1
 ```
 
-# Buenas prácticas
-A continuación, se recogen una serie de buenas prácticas en la elaboración de Dockerfiles.
-1. Lo primero que se ha de usar es un **FROM** para indicar la imagen base a usar.
-2. Las lineas están cacheadas, es decir si no se produce ningún cambio anterior, al recrear la imagen se mantendrán los cambios existentes. Por tanto, hay que ordenar los comandos de tal forma que se mantengan las máximas lineas posibles dentro del caché y así agilizar la construcción de nuevas imágenes.
-3. No es necesario copiar los directorios completos de las aplicaciones, con copiar el archivo que se va a ejecutar, en muchas ocasiones sobra.
-4. Mejor usar **COPY** en vez de **ADD**.
-5. Al instalar paquetes, mantener en la misma linea el update y el install, de tal forma que usen el mismo cache.
-6. Con Debian se puede usar `--no-install-recommends` para evitar que el apt-get instale paquetes recomendados que no necesitamos y ocupan espacio.
-7. También, si se ha instalado algo, conviene borrar la lista de paquetes para que no ocupen espacio de mas
+## Consejos para escribir un Dockerfile
+Docker construye la imagen por **capas**: cada instrucción del Dockerfile añade una. Cuando vuelves a construir la imagen, reutiliza las capas que no han cambiado (las guarda en la **caché**) y solo rehace desde la primera que cambia. Varios de estos consejos sirven para aprovecharlo:
+1. **Elige bien la imagen de `FROM`**: cuanto más pequeña, mejor. Busca una que ya incluya lo que necesitas.
+2. **Pon primero lo que cambia poco** (instalar programas) y al final lo que cambia a menudo (copiar tu código). Así Docker reutiliza más capas y tarda menos.
+3. **Copia solo los archivos necesarios**, no la carpeta entera del proyecto.
+4. **Usa `COPY` en lugar de `ADD`.** `ADD` hace más cosas (descarga de Internet, descomprime) y puede dar sorpresas.
+5. **Escribe `apt-get update` y `apt-get install` en la misma instrucción `RUN`.** Si van separadas, Docker puede reutilizar una lista de paquetes antigua.
+6. En Debian y Ubuntu, añade `--no-install-recommends` para no instalar paquetes opcionales que solo ocupan espacio.
+7. **Borra la lista de paquetes** después de instalar, en la misma instrucción:
 ```Dockerfile
 RUN apt-get update && \
     apt-get -y install --no-install-recommends \
-    openjdk-8-jdk \
+    openjdk-21-jdk \
     && rm -rf /var/lib/apt/lists/*
 ```
-8. Especificar siempre la versión de la imagen **FROM** ya que nos podemos evitar errores con versiones nuevas al reconstruir la imagen en el futuro.
-9. En el caso de que haya que construir o compilar ficheros en el proyecto es mejor hacerlo dentro de la imagen docker, ya que así nos aseguramos de que sea compatible vaya donde vaya.
-10. Usar **WORKDIR** para fijar el directorio de trabajo dentro del proyecto. De esta forma nos ahorramos confusiones y queda todo mas claro.
-11. Comprobar las dependencias del motor de construcción o compilación antes de construir el código fuente, de esta forma aseguramos que no haya fallos.
+8. **Fija la versión de la imagen** en `FROM` (`nginx:1.30` en lugar de `nginx:latest`). Si no, la próxima vez que la construyas puede haber cambiado y dejar de funcionar.
+9. **Compila tu proyecto dentro de la imagen**, no en tu equipo. Así el resultado no depende de lo que tenga instalado cada uno.
+10. **Usa `WORKDIR`** para indicar el directorio de trabajo. Evita errores con las rutas.
+11. **Descarga las dependencias antes de copiar el código.** Si solo cambia el código, no habrá que descargarlas otra vez.
 
-## Multi-stage builds
-Cuando se tienen que realizar construcciones dentro de una imagen, en ocasiones es recomendable usar el multi-stage, ya que en nuestro entorno de producción no es necesario que corra el constructor del código, simplemente el código.
+## Construcción en varias etapas (*multi-stage builds*)
+Para compilar un programa hacen falta herramientas que luego no se necesitan para ejecutarlo. En Java, por ejemplo, se compila con el JDK y Maven, pero para ejecutar basta con el JRE. Si se dejan en la imagen, esta ocupa mucho más.
 
-Por tanto, lo que se hace es una primera stage que comprueba dependencias y construye el código y una vez eso finaliza, se crea la imagen final exclusivamente con el código corriendo.
+La solución es dividir el Dockerfile en dos **etapas**, cada una con su `FROM`. En la primera se compila el programa. La segunda parte de una imagen más pequeña y copia solo el resultado de la primera.
 
 Ejemplo:
 ```Dockerfile
-FROM maven:3.6-jdk-8-alpine AS builder
+FROM maven:3.10-eclipse-temurin-25-alpine AS builder
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -e -B dependency:resolve
 COPY src ./src
 RUN mvn -e -B package
 
-FROM openjdk:8-jre-alpine
-COPY --from=builder /app/target/app.jar
-CMD ["java", "-jar", "/app.jar"]
+FROM eclipse-temurin:25-jre-alpine
+WORKDIR /app
+COPY --from=builder /app/target/*.jar app.jar
+CMD ["java", "-jar", "app.jar"]
 ```
 
+- **`AS builder`** pone nombre a la primera etapa.
+- **`COPY --from=builder`** copia el archivo `.jar` (el programa ya compilado) desde esa etapa a la imagen final, con el nombre `app.jar`.
+- **Eclipse Temurin** es una distribución gratuita de Java. La imagen oficial `openjdk` que aparece en muchos ejemplos de Internet está abandonada.
+
 ## Resumen
-Finalmente a modo de resumen estos serian los puntos esenciales de buenas prácticas a cumplir en la elaboración de un Dockerfile:
-1. Usar siempre la imagen más pequeña que se pueda.
-2. Aprovechar el caché lo máximo que se pueda.
-3. Asegurarse de que los paquetes que se tengan que construir, lo hagan siempre en Docker.
-
-
-
+1. Usa la imagen más pequeña que te sirva.
+2. Ordena las instrucciones para aprovechar la caché.
+3. Compila siempre dentro de Docker.

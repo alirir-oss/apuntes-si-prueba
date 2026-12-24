@@ -3,122 +3,93 @@ title: 11. WSL
 weight: 11
 ---
 
-# **Windows Subsystem for Linux (WSL)**
+# 11. Windows Subsystem for Linux (WSL)
 
+## 1. ¿Qué es WSL?
+**WSL** (*Windows Subsystem for Linux*, subsistema de Windows para Linux) es una función de Windows que permite usar una terminal y programas de Linux sin salir de Windows. No hace falta instalar Linux en otra partición ni crear una máquina virtual a mano.
 
-## **1. ¿Qué es WSL?**
-**Windows Subsystem for Linux (WSL)** es una **capacidad de Windows** que permite ejecutar un **entorno Linux completo** directamente en Windows sin necesidad de una máquina virtual tradicional, un *dual boot* o un servidor remoto. Fue desarrollado por Microsoft en colaboración con la comunidad de Linux para ofrecer una experiencia de desarrollo integrada y eficiente.
+### Para qué sirve
+- Ejecutar programas de Linux desde Windows casi a la misma velocidad que en un equipo con Linux.
+- Usar las herramientas habituales de desarrollo (`git`, `docker`, `python`, Node.js…) en un entorno Linux, que es el que tendrán la mayoría de los servidores.
+- Abrir los archivos de Windows desde Linux y al revés.
+- En WSL 2, ejecutar también programas de Linux con ventanas y aprovechar la tarjeta gráfica.
 
-### **Características principales**
-- **Integración nativa**: Ejecuta binarios de Linux directamente en Windows, con un rendimiento cercano al nativo.
-- **Sin sobrecarga de máquina virtual**: A diferencia de soluciones como VirtualBox o VMware, WSL no requiere una VM completa, lo que reduce el consumo de recursos.
-- **Acceso al sistema de archivos de Windows**: Los archivos de Linux y Windows son accesibles desde ambos entornos.
-- **Soporte para GUI y GPU**: WSL 2 permite ejecutar aplicaciones gráficas de Linux (GUI) y aprovechar la aceleración por hardware (GPU) para tareas como *machine learning* o desarrollo gráfico.
-- **Compatibilidad con herramientas de desarrollo**: Ideal para desarrolladores que necesitan herramientas como `git`, `docker`, `python`, `node.js`, etc., en un entorno Linux.
+## 2. Versiones de WSL
+Hay dos versiones, que funcionan de forma muy distinta. La actual es **WSL 2**, y es la que usaremos:
 
----
+| | WSL 1 | WSL 2 |
+| --- | --- | --- |
+| Cómo funciona | Traduce las peticiones de los programas de Linux al núcleo de Windows | Usa un núcleo de Linux real dentro de una máquina virtual ligera, que Windows gestiona solo |
+| Compatibilidad | Algunos programas no funcionan | Casi todos los programas funcionan |
+| Velocidad con archivos | Mejor si los archivos están en el disco de Windows | Mejor si los archivos están dentro de Linux |
+| Programas con ventanas | No | Sí |
+| Docker | No | Sí, con Docker Desktop |
+| Consumo de memoria | Bajo | Mayor |
 
-## **2. Versiones de WSL**
-Existen dos versiones de WSL, cada una con sus propias características:
+## 3. Requisitos
+- **Windows 11**.
+- Procesador de 64 bits (x64 o ARM64).
+- **Virtualización por hardware** activada en la UEFI. En los equipos Intel se llama **VT-x** y en los AMD, **AMD-V**.
+- Espacio libre en el disco: al menos 1 GB, y más según los programas que instales.
 
+## 4. Instalación
 
-Comparativa entre WSL 1 y WSL 2
-
-
-| **Aspecto**               | **WSL 1**                                      | **WSL 2**                                      |
-|---------------------------|------------------------------------------------|------------------------------------------------|
-| **Arquitectura**          | Capa de traducción de llamadas del sistema.   | Máquina virtual ligera con kernel Linux real. |
-| **Rendimiento**           | Bueno para operaciones de archivos.           | Mejor rendimiento general (especialmente para operaciones de sistema de archivos y red). |
-| **Compatibilidad**        | 100% compatible con llamadas del sistema.     | Compatible con la mayoría de aplicaciones, pero puede haber diferencias en llamadas del sistema. |
-| **Soporte para GUI**      | No soporta aplicaciones gráficas.             | Soporta aplicaciones GUI de Linux.             |
-| **Soporte para Docker**   | Requiere configuración adicional.              | Integración nativa con Docker Desktop.         |
-| **Consumo de recursos**   | Bajo.                                          | Mayor (por la VM ligera).                      |
-| **Tiempo de inicio**      | Rápido.                                        | Más lento (por la inicialización de la VM).    |
-| **Kernel**                | Usa el kernel de Windows.                      | Usa un kernel Linux real.                      |
-
----
----
-
-## **3. Requisitos para WSL en Windows 11**
-- **Versión de Windows**: Windows 11 (versión 22000 o superior).
-- **Arquitectura**: x64, ARM64 o x86 (WSL 2 solo está disponible para x64 y ARM64).
-- **Virtualización**: Debe estar habilitada en la BIOS/UEFI (tecnología **VT-x** para Intel o **AMD-V** para AMD).
-- **Espacio en disco**: Al menos 1 GB para la instalación de WSL y la distribución de Linux.
-
----
-
-## **4. Instalación de WSL en Windows 11**
-
-### **4.1 Habilitar WSL**
-1. **Abrir PowerShell como administrador** y ejecutar:
+### 4.1 Activar WSL
+1. Abre **PowerShell como administrador** y ejecuta:
 ```powershell
 wsl --install
 ```
-- Este comando instalará WSL 2 y la distribución de Linux por defecto (Ubuntu).
+Esta orden instala WSL 2 y Ubuntu, que es la distribución por defecto.
 
-2. **Reiniciar el equipo** para aplicar los cambios.
+2. **Reinicia el equipo.**
 
-3. **Verificar la instalación**:
+3. Comprueba la instalación:
 ```powershell
 wsl --list --verbose
 ```
-- Muestra las distribuciones de Linux instaladas y su versión de WSL.
+Muestra las distribuciones instaladas y la versión de WSL que usa cada una.
 
----
+### 4.2 Instalar otra distribución
+Puedes tener varias distribuciones a la vez. Se instalan de dos formas:
 
-### **4.2 Instalar una distribución de Linux**
-1. **Desde Microsoft Store**:
-- Abrir la tienda y buscar la distribución deseada (ej. Ubuntu, Debian, Kali Linux, Fedora, etc.).
-- Hacer clic en **"Obtener"** para descargarla e instalarla.
+- **Desde Microsoft Store**: busca la que quieras (Debian, Fedora, Kali Linux…) y pulsa **Obtener**.
 
-2. **Desde PowerShell**:
-- Listar las distribuciones disponibles:
+- **Desde PowerShell**: primero, mira cuáles hay disponibles:
 ```powershell
 wsl --list --online
 ```
-- Instalar una distribución específica (ej. Debian):
+  Después, instala la que elijas, por ejemplo Debian:
 ```powershell
 wsl --install -d Debian
 ```
 
-3. **Iniciar la distribución**:
-- Buscar la distribución instalada en el menú de inicio (ej. "Ubuntu") y abrirla.
-- Se abrirá una terminal de Linux donde se deberá configurar el usuario y contraseña.
+La primera vez que abras la distribución (la encontrarás en el menú Inicio) te pedirá crear un usuario y una contraseña de Linux. No tienen que ser los mismos que en Windows. Al escribir la contraseña no aparece nada en la pantalla: es normal.
 
----
-
-### **4.3 Configurar WSL 2 como versión predeterminada (ya no es necesario)**
-1. **Verificar la versión de WSL**:
+### 4.3 Elegir la versión de WSL
+Las distribuciones nuevas ya usan WSL 2. Si en tu equipo no fuera así, puedes indicarlo con:
 ```powershell
 wsl --set-default-version 2
 ```
-- Esto establece WSL 2 como la versión predeterminada para nuevas distribuciones.
 
-2. **Convertir una distribución existente a WSL 2**:
+Para pasar a WSL 2 una distribución que ya estaba instalada:
 ```powershell
 wsl --set-version [NombreDistribución] 2
 ```
-- Ejemplo:
+Por ejemplo:
 ```powershell
 wsl --set-version Ubuntu 2
 ```
 
----
+## 5. Configuración avanzada
 
-## **5. Configuración Avanzada de WSL**
+Nada de lo que sigue es necesario para las prácticas. Consúltalo si lo necesitas.
 
-### **5.1 Configurar el kernel de WSL 2**
-- WSL 2 utiliza un kernel Linux personalizado por Microsoft. Para actualizarlo manualmente:
-1. Descargar el kernel desde el repositorio oficial de Microsoft:
-[WSL 2 Kernel](https://github.com/microsoft/WSL2-Linux-Kernel).
-2. Reemplazar el archivo `kernel` en la carpeta de instalación de WSL.
+### 5.1 Usar un núcleo propio
+WSL 2 usa un núcleo de Linux preparado por Microsoft, que se actualiza con `wsl --update`. El código está publicado en [GitHub](https://github.com/microsoft/WSL2-Linux-Kernel), y quien necesite un núcleo distinto puede compilarlo e indicarlo en el archivo `.wslconfig`.
 
----
+### 5.2 Limitar los recursos
+WSL 2 puede llegar a ocupar bastante memoria. Para limitarla, crea o modifica el archivo `.wslconfig` en tu carpeta de usuario de Windows (`C:\Users\[TuUsuario]\.wslconfig`):
 
-### **5.2 Limitar el uso de recursos**
-Es posible limitar el uso de CPU, memoria RAM y espacio en disco para WSL 2 editando el archivo `.wslconfig` en el directorio de usuario de Windows (`C:\Users\[TuUsuario]\.wslconfig`).
-
-**Ejemplo de `.wslconfig`**:
 ```ini
 [wsl2]
 memory=4GB    # Limita la memoria RAM a 4 GB
@@ -127,83 +98,62 @@ swap=1GB       # Limita el espacio de swap a 1 GB
 swapFile=C:\\temp\\wsl-swap.vhdx  # Ubicación personalizada del archivo de swap
 ```
 
-- **Aplicar los cambios**:
-- Reiniciar WSL:
+Para que los cambios tengan efecto, apaga WSL y vuelve a abrirlo:
 ```powershell
 wsl --shutdown
 ```
 
----
+### 5.3 Acceder a los archivos de Windows desde Linux
+Los discos de Windows aparecen dentro del directorio `/mnt`. Por ejemplo, `C:\Users` está en `/mnt/c/Users`.
 
-### **5.3 Acceder a archivos de Windows desde Linux**
-- Los archivos de Windows están montados automáticamente en `/mnt/` dentro de WSL.
-  - Ejemplo: `C:\Users` está disponible en `/mnt/c/Users/`.
-- **Permisos**: Los archivos creados desde Linux pueden tener problemas de permisos en Windows. Para solucionarlo, se puede usar el comando:
+Si tienes problemas de permisos con los archivos de Windows, vuelve a montar el disco indicando que son de tu usuario:
 ```bash
 sudo umount /mnt/c
 sudo mount -t drvfs C: /mnt/c -o uid=$(id -u),gid=$(id -g)
 ```
 
----
-
-### **5.4 Integrar WSL con Docker**
-1. **Instalar Docker Desktop** desde [Docker Official Website](https://www.docker.com/products/docker-desktop/).
-2. **Habilitar la integración con WSL**:
-- Abrir Docker Desktop.
-- Ir a **Settings > Resources > WSL Integration**.
-- Seleccionar la distribución de WSL que se desea integrar.
-3. **Verificar la integración**:
-- Desde la terminal de WSL, ejecutar:
+### 5.4 Usar Docker con WSL
+1. Instala [Docker Desktop](https://www.docker.com/products/docker-desktop/) en Windows.
+2. En Docker Desktop, entra en **Settings > Resources > WSL Integration** y activa tu distribución.
+3. Compruébalo desde la terminal de Linux:
 ```bash
 docker --version
 ```
-- Si está configurado correctamente, mostrará la versión de Docker.
+Si aparece la versión de Docker, está bien configurado.
 
----
+### 5.5 Programas con ventanas
+En **Windows 11** no hay que configurar nada: los programas de Linux con ventanas se abren directamente (la función se llama **WSLg**).
 
-### **5.5 Configurar una GUI para WSL 2**
-1. **Instalar un servidor X en Windows**:
-- Opciones populares:
-- [VcXsrv](https://sourceforge.net/projects/vcxsrv/)
-- [X410](https://x410.dev/)
-- [GWSL](https://www.microsoft.com/store/productId/9NL6KD1H33V3) (para Windows 11).
-2. **Configurar la variable de entorno `DISPLAY` en WSL**:
-- Editar el archivo `~/.bashrc` o `~/.zshrc` y añadir:
+En versiones antiguas de Windows 10 hacía falta instalar en Windows un *servidor X*, el programa que dibuja las ventanas de Linux, como [VcXsrv](https://sourceforge.net/projects/vcxsrv/), [X410](https://x410.dev/) o [GWSL](https://www.microsoft.com/store/productId/9NL6KD1H33V3). Además, había que añadir estas líneas al archivo `~/.bashrc`:
 ```bash
 export DISPLAY=$(grep -m 1 nameserver /etc/resolv.conf | awk '{print $2}'):0.0
 export LIBGL_ALWAYS_INDIRECT=1
 ```
-- Recargar el archivo:
+Y volver a cargarlo:
 ```bash
 source ~/.bashrc
 ```
-3. **Probar con una aplicación gráfica**:
-- Instalar una aplicación gráfica en WSL (ej. `x11-apps` en Ubuntu):
+Para probarlo, instala un programa pequeño con ventana, como los de `x11-apps`:
 ```bash
 sudo apt update && sudo apt install x11-apps
 ```
-- Ejecutar:
+Y ejecuta:
 ```bash
 xeyes
 ```
-- Debería aparecer una ventana con los ojos de X11.
+Aparecerá una ventana con dos ojos que siguen al ratón.
 
----
+## 6. Órdenes principales
 
-## **6. Comandos Principales de WSL**
+### 6.1 En PowerShell (Windows)
 
-### **6.1 Comandos en PowerShell (Windows)**
-
-Comandos de WSL en PowerShell
-
-
-| **Comando**                              | **Descripción**                                                                                     |
+| Orden                                    | Descripción                                                                                         |
 |------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | `wsl --install`                          | Instala WSL y la distribución por defecto (Ubuntu).                                                |
 | `wsl --list --verbose`                   | Lista las distribuciones instaladas y su versión de WSL.                                           |
 | `wsl --list --online`                    | Lista las distribuciones disponibles para instalar.                                              |
 | `wsl --install -d [Distribución]`        | Instala una distribución específica de Linux.                                                     |
-| `wsl --unregister [Distribución]`        | Desinstala una distribución de WSL.                                                               |
+| `wsl --unregister [Distribución]`        | Desinstala una distribución y **borra todos sus archivos**.                                       |
 | `wsl --set-default [Distribución]`      | Establece la distribución predeterminada.                                                         |
 | `wsl --set-version [Distribución] [Versión]` | Cambia la versión de WSL (1 o 2) para una distribución.                                           |
 | `wsl --set-default-version [Versión]`   | Establece la versión predeterminada de WSL para nuevas distribuciones.                             |
@@ -213,14 +163,9 @@ Comandos de WSL en PowerShell
 | `wsl -t [Distribución]`                  | Detiene una distribución específica.                                                              |
 | `wsl -d [Distribución]`                  | Inicia una distribución específica.                                                               |
 
----
+### 6.2 Dentro de Linux
 
-### **6.2 Comandos dentro de WSL (Linux)**
-
-Comandos útiles dentro de WSL
-
-
-| **Comando**                              | **Descripción**                                                                                     |
+| Orden                                    | Descripción                                                                                         |
 |------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | `sudo apt update && sudo apt upgrade -y` | Actualiza los paquetes en distribuciones basadas en Debian/Ubuntu.                                  |
 | `sudo dnf update -y`                     | Actualiza los paquetes en distribuciones basadas en Fedora.                                         |

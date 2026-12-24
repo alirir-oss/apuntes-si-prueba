@@ -1,58 +1,42 @@
 ---
-title: 8. Contenedores
+title: "8. Contenedores"
 weight: 8
 ---
 
-## **1. ¿Qué es Docker?**
+## 1. ¿Qué es Docker?
 
-Docker es una **plataforma de contenedorización** que permite empaquetar, distribuir y ejecutar aplicaciones en **contenedores**. Un contenedor es una unidad ligera y portable que incluye todo lo necesario para ejecutar una aplicación: código, runtime, herramientas del sistema, bibliotecas y configuraciones.
+Quizá te haya pasado: un programa funciona en tu ordenador y falla en el de un compañero, porque tiene otra versión de Java o le falta una biblioteca. Los **contenedores** resuelven ese problema: son paquetes que incluyen la aplicación y todo lo que necesita para funcionar (bibliotecas, herramientas y configuración). **Docker** es el programa más utilizado para crear y ejecutar contenedores.
 
-### **1.1 Características principales de Docker**
+### 1.1 Características principales
 
-- **Aislamiento**: Cada contenedor se ejecuta de forma independiente, sin interferir con otros contenedores o el sistema anfitrión.
-- **Portabilidad**: Los contenedores pueden ejecutarse en cualquier entorno que tenga Docker instalado (Linux, Windows, macOS, cloud, etc.).
-- **Eficiencia**: Los contenedores comparten el kernel del sistema operativo del anfitrión, lo que los hace más ligeros que las máquinas virtuales.
-- **Escalabilidad**: Facilita la escalabilidad horizontal de aplicaciones.
-- **Automatización**: Permite definir infraestructuras como código (IaC) mediante archivos `Dockerfile`.
+- **Aislamiento**: cada contenedor funciona separado de los demás y del resto del equipo.
+- **Portabilidad**: el mismo contenedor funciona en cualquier equipo que tenga Docker.
+- **Ligereza**: los contenedores usan el núcleo del sistema operativo del equipo, así que no necesitan un sistema operativo completo cada uno.
+- **Escalabilidad**: si una aplicación recibe muchas visitas, se pueden arrancar varias copias del mismo contenedor.
+- **Automatización**: la receta para crear un contenedor se escribe en un archivo de texto, el `Dockerfile`. Cualquiera que tenga ese archivo puede crear uno igual.
 
----
+## 2. Contenedores y máquinas virtuales
 
-## **2. Comparación entre Docker y Máquinas Virtuales (VM)**
+Una **máquina virtual** imita un ordenador completo y lleva dentro su propio sistema operativo. Un **contenedor** solo lleva la aplicación y sus dependencias, y utiliza el núcleo del equipo en el que se ejecuta. En esta tabla se ven las consecuencias:
 
-### **2.1 Docker (Contenedores)**
+| | Contenedores | Máquinas virtuales |
+| --- | --- | --- |
+| Sistema operativo | Comparten el núcleo del equipo | Cada una tiene el suyo completo |
+| Memoria y disco | Poco | Mucho |
+| Tiempo de arranque | Segundos | Cerca de un minuto o más |
+| Aislamiento | Menor: comparten el núcleo | Mayor: cada una tiene su hardware virtual |
+| Cuándo usarlos | Para probar y desplegar aplicaciones | Para probar otro sistema operativo o cuando hace falta más separación |
 
-- **Arquitectura**: Comparte el kernel del sistema operativo del anfitrión.
-- **Rendimiento**: Más rápido y ligero, ya que no requiere un sistema operativo completo por contenedor.
-- **Recursos**: Consume menos CPU, RAM y almacenamiento.
-- **Aislamiento**: Aislamiento a nivel de procesos (menos seguro que las VMs, pero suficiente para la mayoría de casos de uso).
-- **Uso típico**: Aplicaciones microservicios, entornos de desarrollo, despliegues en la nube.
+## 3. Conceptos de Docker
 
-### **2.2 Máquinas Virtuales (VM)**
+Antes de seguir hay que distinguir dos palabras que se confunden a menudo:
 
-- **Arquitectura**: Requiere un sistema operativo completo (guest OS) para cada VM.
-- **Rendimiento**: Más lento y pesado debido a la virtualización completa del hardware.
-- **Recursos**: Consume más CPU, RAM y almacenamiento.
-- **Aislamiento**: Aislamiento completo a nivel de hardware (más seguro).
-- **Uso típico**: Ejecución de múltiples sistemas operativos en un mismo hardware, entornos de prueba, servidores completos.
+- Una **imagen** es la plantilla: un paquete que no cambia, con la aplicación ya preparada.
+- Un **contenedor** es una imagen en funcionamiento. A partir de una sola imagen se pueden arrancar muchos contenedores.
 
-| **Aspecto**             | **Docker (Contenedores)**        | **Máquinas Virtuales (VM)**    |
-| ----------------------- | -------------------------------- | ------------------------------ |
-| **Sistema Operativo**   | Comparte el kernel del anfitrión | Requiere un SO completo        |
-| **Rendimiento**         | Alto (ligero)                    | Bajo (pesado)                  |
-| **Consumo de Recursos** | Bajo                             | Alto                           |
-| **Aislamiento**         | A nivel de procesos              | A nivel de hardware            |
-| **Tiempo de Inicio**    | Segundos                         | Minutos                        |
-| **Portabilidad**        | Alta                             | Media (depende del hipervisor) |
-| **Uso Típico**          | Microservicios, desarrollo       | Entornos completos, servidores |
+### 3.1 Publicar puertos
 
-
----
-
-## **3. Conceptos Clave en Docker**
-
-### **3.1 Bindeo de Puertos**
-
-El **bindeo de puertos** permite mapear un puerto del contenedor a un puerto del anfitrión, lo que facilita el acceso a servicios que se ejecutan dentro del contenedor desde el exterior.
+Un programa que recibe conexiones de la red, como un servidor web, *escucha* en un **puerto**, un número que lo identifica dentro del equipo. Los puertos de un contenedor no se ven desde fuera. Para acceder a ellos hay que **publicarlos**, es decir, asociar un puerto del equipo con uno del contenedor.
 
 **Ejemplo:**
 
@@ -61,39 +45,29 @@ El **bindeo de puertos** permite mapear un puerto del contenedor a un puerto del
 docker run -p 8080:80 nginx
 ```
 
-- **`-p 8080:80`**: El puerto `80` del contenedor se expone en el puerto `8080` del anfitrión.
+- **`-p 8080:80`**: lo que llega al puerto `8080` del equipo se envía al puerto `80` del contenedor. El orden es siempre `equipo:contenedor`. En este ejemplo, la web se abre en `http://localhost:8080`.
 
-**Casos de uso:**
+Se usa, por ejemplo, para abrir en el navegador un servidor web o para conectar tu programa a una base de datos que está en un contenedor.
 
-- Ejecutar un servidor web (ej. Nginx, Apache) y acceder desde el navegador.
-- Exponer APIs o bases de datos para desarrollo local.
+### 3.2 Volúmenes
 
----
-
-### **3.2 Volúmenes**
-
-Los **volúmenes** permiten persistir datos generados por contenedores en el sistema de archivos del anfitrión o en almacenamiento externo. Esto es útil para bases de datos, archivos de configuración o cualquier dato que deba persistir después de que el contenedor se detenga.
+Cuando se borra un contenedor, se borra todo lo que hay dentro. Un **volumen** es un espacio de almacenamiento que está **fuera** del contenedor. Lo que se guarda en él se conserva aunque el contenedor desaparezca.
 
 **Ejemplo:**
 
 ```bash
 # Crear un volumen y montarlo en un contenedor
 docker volume create my_volume
-docker run -v my_volume:/data my_container
+docker run -v my_volume:/data my_image
 ```
 
-- **`-v my_volume:/data`**: Monta el volumen `my_volume` en el directorio `/data` del contenedor.
+- **`-v my_volume:/data`**: el volumen `my_volume` aparece dentro del contenedor como el directorio `/data`.
 
-**Casos de uso:**
+Se usa para guardar los datos de una base de datos o para compartir archivos entre varios contenedores.
 
-- Almacenar datos de bases de datos (ej. MySQL, PostgreSQL).
-- Compartir archivos entre contenedores.
+### 3.3 Redes
 
----
-
-### **3.3 Redes**
-
-Docker proporciona redes virtuales para que los contenedores puedan comunicarse entre sí y con el exterior. Por defecto, los contenedores se conectan a una red llamada `bridge`, pero también se pueden crear redes personalizadas.
+Docker crea redes virtuales para que los contenedores se comuniquen entre ellos y con el exterior. Si no se indica otra cosa, los conecta a una red llamada `bridge`. También se pueden crear redes propias. En ellas, un contenedor puede encontrar a otro **por su nombre**, sin saber su dirección IP.
 
 **Ejemplo:**
 
@@ -106,18 +80,13 @@ docker run --network my_network --name container1 nginx
 docker run --network my_network --name container2 nginx
 ```
 
-- **`--network my_network`**: Conecta los contenedores a la red `my_network`.
+- **`--network my_network`**: conecta el contenedor a la red `my_network`.
 
-**Casos de uso:**
+Se usa cuando una aplicación está repartida en varios contenedores, por ejemplo la web en uno y la base de datos en otro, y para separar unos grupos de contenedores de otros.
 
-- Comunicación entre microservicios.
-- Aislamiento de grupos de contenedores.
+### 3.4 Entrar en un contenedor
 
----
-
-### **3.4 Consolas Remotas**
-
-Docker permite acceder a la terminal de un contenedor en ejecución para depuración o administración.
+Se puede abrir una terminal dentro de un contenedor que está funcionando, por ejemplo para ver por qué falla.
 
 **Ejemplo:**
 
@@ -126,25 +95,20 @@ Docker permite acceder a la terminal de un contenedor en ejecución para depurac
 docker exec -it my_container bash
 ```
 
-- **`exec -it`**: Ejecuta un comando interactivo (`-it`) en el contenedor.
-- **`bash`**: Inicia una sesión de Bash (puede ser `sh` en contenedores basados en Alpine).
+- **`exec -it`**: ejecuta una orden dentro del contenedor (`exec`) y te permite escribir en ella (`-it`).
+- **`bash`**: la orden que se ejecuta, en este caso la shell Bash. Algunas imágenes muy pequeñas, como las basadas en Alpine Linux, no la tienen: usa `sh` en su lugar.
 
-**Casos de uso:**
+Los cambios que hagas a mano dentro de un contenedor se pierden al borrarlo. Si quieres conservarlos, tienes que cambiar la imagen, como se explica a continuación.
 
-- Depurar aplicaciones en ejecución.
-- Modificar configuraciones en tiempo real.
+### 3.5 Crear imágenes propias
 
----
-
-### **3.5 Buildeo de Imágenes Personalizadas**
-
-Docker permite crear imágenes personalizadas mediante un archivo `Dockerfile`. Este archivo define los pasos para construir la imagen, como instalar dependencias, copiar archivos y configurar el entorno.
+Para crear una imagen se escribe un archivo llamado **`Dockerfile`**, que contiene los pasos: de qué imagen se parte, qué se instala, qué archivos se copian y qué programa se ejecuta.
 
 **Ejemplo de `Dockerfile`:**
 
 ```dockerfile
 # Usar una imagen base
-FROM ubuntu:22.04
+FROM ubuntu:26.04
 
 # Instalar dependencias
 RUN apt-get update && apt-get install -y python3
@@ -166,16 +130,11 @@ docker build -t my_custom_image .
 docker run my_custom_image
 ```
 
-- **`docker build -t my_custom_image .`**: Construye una imagen llamada `my_custom_image` usando el `Dockerfile` en el directorio actual.
+- **`docker build -t my_custom_image .`**: construye la imagen y le pone el nombre `my_custom_image`. El punto del final indica que el `Dockerfile` está en el directorio actual.
 
-**Casos de uso:**
+Así puedes preparar un entorno de desarrollo igual para todo el equipo o distribuir una aplicación con todo lo que necesita.
 
-- Crear entornos de desarrollo reproducibles.
-- Desplegar aplicaciones con todas sus dependencias.
-
----
-
-## **4. Arquitectura de Docker vs. Máquinas Virtuales**
+## 4. Esquemas
 
 ```mermaid
 graph TD
@@ -203,14 +162,9 @@ graph TD
     style J fill:#fff3e0
 ```
 
-**Explicación:**
+Los contenedores comparten el núcleo del equipo. En cambio, cada máquina virtual lleva su sistema operativo completo y por eso consume más.
 
-- **Docker**: Los contenedores comparten el kernel del sistema anfitrión, lo que los hace ligeros.
-- **VMs**: Cada VM requiere un sistema operativo completo (guest OS), lo que consume más recursos.
-
----
-
-### **4.1 Flujo de Trabajo con Docker**
+### 4.1 Pasos para trabajar con Docker
 
 ```mermaid
 flowchart TD
@@ -224,125 +178,118 @@ flowchart TD
     F --> I[Comunicación entre Contenedores]
 ```
 
-**Explicación:**
+1. Se escribe un `Dockerfile`.
+2. Se construye la imagen con `docker build`.
+3. Se arranca un contenedor con `docker run`.
+4. Al arrancarlo, se indican los puertos, los volúmenes y las redes que necesita.
 
-1. Se define un `Dockerfile` para crear una imagen personalizada.
-2. Se construye la imagen usando `docker build`.
-3. Se ejecuta un contenedor desde la imagen.
-4. Se configuran puertos, volúmenes y redes según sea necesario.
+## 5. ¿Qué es Docker Compose?
 
-## **5. ¿Qué es Docker Compose?**
+Una aplicación suele necesitar varios contenedores, por ejemplo una web y su base de datos. Arrancarlos uno por uno con `docker run`, cada uno con sus opciones, es lento y es fácil equivocarse. **Docker Compose** permite describirlos todos en un solo archivo de texto y arrancarlos con una sola orden. El archivo se escribe en **YAML**, un formato en el que la sangría (los espacios al principio de la línea) indica qué está dentro de qué.
 
-Docker Compose es una **herramienta de orquestación** que permite definir y gestionar aplicaciones multi-contenedor mediante un archivo YAML (`docker-compose.yml`). En lugar de ejecutar y configurar cada contenedor individualmente con comandos `docker run`, Compose simplifica el proceso al agrupar todos los servicios, redes, volúmenes y configuraciones en un solo archivo. Esto facilita el despliegue, la escalabilidad y la gestión de entornos complejos con un solo comando.
+### 5.1 Cómo se utiliza
 
----
-
-### **5.1 ¿Cómo se utiliza Docker Compose?**
-
-1. **Definir el archivo `docker-compose.yml`**: En este archivo se especifican los servicios (contenedores), redes, volúmenes y otras configuraciones necesarias para la aplicación. Cada servicio se define como un bloque dentro del archivo, con opciones como la imagen a usar, puertos, volúmenes, variables de entorno, etc.
+1. **Escribir el archivo `compose.yaml`.** Cada contenedor de la aplicación se llama aquí **servicio**. De cada uno se indica la imagen, los puertos, los volúmenes y las variables de entorno.
 
 **Ejemplo básico**:
 ```yaml
-   version: "3.8"
    services:
      web:
-       image: nginx\:latest
+       image: nginx:1.30
        ports:
          - "8080:80"
        volumes:
          - ./html:/usr/share/nginx/html
      db:
-       image: postgres:13
+       image: postgres:18
        environment:
          POSTGRES_PASSWORD: mysecretpassword
        volumes:
-         - postgres_data:/var/lib/postgresql/data
+         - postgres_data:/var/lib/postgresql
 
    volumes:
      postgres_data:
 ```
 
-- **`services`**: Define los contenedores que formarán parte de la aplicación (ej. `web` y `db`).
-- **`ports`**: Mapea puertos del contenedor al anfitrión.
-- **`volumes`**: Persiste datos o monta directorios locales.
-- **`environment`**: Configura variables de entorno para el contenedor.
+- **`services`**: los contenedores de la aplicación. Aquí hay dos, `web` y `db`.
+- **`ports`**: los puertos que se publican.
+- **`volumes`**: los volúmenes o carpetas que se conectan al contenedor.
+- **`environment`**: las **variables de entorno**, valores de configuración que recibe el programa al arrancar, como una contraseña.
 
-2. **Iniciar los servicios**: Una vez definido el archivo, se ejecuta el siguiente comando para crear y empezar todos los contenedores:
+> En Internet verás ejemplos con el nombre antiguo del archivo (`docker-compose.yml`), con una línea `version:` al principio y con la orden `docker-compose`, con guion. Son de la versión 1 de Compose, que ya no se mantiene. Ahora se escribe `docker compose`, con un espacio, y la línea `version:` no hace falta.
+
+2. **Arrancar los servicios.** En el directorio donde está el archivo se ejecuta:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
-- **`-d`**: Ejecuta los contenedores en segundo plano (modo _detached_).
+- **`-d`** (*detached*): los contenedores funcionan en segundo plano y la terminal queda libre.
 
 3. **Gestionar los servicios**:
     
-- **Detener los servicios**:
+- Detenerlos y borrar los contenedores:
 ```bash
-docker-compose down
+docker compose down
 ```
         
-- **Ver los logs**:
+- Ver los registros (*logs*), donde cada programa anota lo que hace y los errores:
 ```bash
-docker-compose logs
+docker compose logs
 ```
         
-- **Escalar servicios** (ej. 3 instancias de `web`):
+- Arrancar varias copias de un servicio, en este caso 3 de `web`:
 ```bash
-docker-compose up -d --scale web=3
+docker compose up -d --scale web=3
 ```
+
+  Con `"8080:80"` esta orden falla, porque las tres copias no pueden usar a la vez el puerto 8080. Escribe solo `"80"` en `ports` y Docker asignará a cada copia un puerto libre. Para ver cuáles son, usa `docker compose ps`.
         
-4. **Reconstruir imágenes** (si hay cambios en el `Dockerfile`):
+4. **Reconstruir las imágenes** cuando cambia el `Dockerfile`:
 ```bash
-docker-compose build
+docker compose build
 ``` 
 
----
+### 5.2 Para qué se utiliza
 
-### **5.2 Casos de uso típicos**
+- **Desarrollo**: arrancar en tu equipo la aplicación completa (web, base de datos…) con una orden.
+- **Pruebas**: crear un entorno limpio, hacer las pruebas y borrarlo.
+- **Servidores pequeños**: publicar una aplicación en un solo servidor. Para repartirla entre muchos servidores se usan herramientas más complejas, como Kubernetes.
 
-- **Desarrollo local**: Desplegar entornos completos (ej. base de datos + backend + frontend) con un solo comando.
-- **Pruebas**: Crear entornos aislados para pruebas de integración.
-- **Producción**: Desplegar aplicaciones multi-contenedor en servidores (aunque para entornos críticos se recomienda usar herramientas como Kubernetes o Docker Swarm).
+## 6. Resumen de órdenes
 
----
-
-## **6. Tabla Resumen: Comandos de Docker y Dockerfile**
-
-Comandos típicos de Docker y Dockerfile
-
-| **Categoría**                | **Comando/Instrucción**                   | **Descripción**                                                                    |
+| Categoría                    | Orden o instrucción                       | Descripción                                                                        |
 | ---------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Gestión de Contenedores**  | `docker run [imagen]`                     | Crea y ejecuta un contenedor desde una imagen.                                     |
-|                              | `docker run -d [imagen]`                  | Ejecuta el contenedor en segundo plano (_detached_).                               |
-|                              | `docker run -p 8080:80 [imagen]`          | Mapea el puerto 80 del contenedor al 8080 del anfitrión.                           |
-|                              | `docker run -v /host:/container [imagen]` | Monta un volumen del anfitrión en el contenedor.                                   |
+| **Contenedores**             | `docker run [imagen]`                     | Crea y arranca un contenedor a partir de una imagen.                               |
+|                              | `docker run -d [imagen]`                  | Lo arranca en segundo plano.                                                       |
+|                              | `docker run -p 8080:80 [imagen]`          | Publica el puerto 80 del contenedor en el 8080 del equipo.                         |
+|                              | `docker run -v /host:/container [imagen]` | Conecta una carpeta del equipo a una carpeta del contenedor.                       |
 |                              | `docker ps`                               | Lista los contenedores en ejecución.                                               |
-|                              | `docker ps -a`                            | Lista todos los contenedores (incluyendo los detenidos).                           |
+|                              | `docker ps -a`                            | Lista todos los contenedores, también los detenidos.                               |
 |                              | `docker stop [id/nombre]`                 | Detiene un contenedor.                                                             |
 |                              | `docker start [id/nombre]`                | Inicia un contenedor detenido.                                                     |
 |                              | `docker rm [id/nombre]`                   | Elimina un contenedor.                                                             |
-|                              | `docker exec -it [id] bash`               | Accede a la terminal de un contenedor en ejecución.                                |
-| **Gestión de Imágenes**      | `docker build -t [nombre] .`              | Construye una imagen desde un `Dockerfile` en el directorio actual.                |
-|                              | `docker images`                           | Lista todas las imágenes locales.                                                  |
-|                              | `docker pull [imagen]`                    | Descarga una imagen desde Docker Hub.                                              |
-|                              | `docker push [imagen]`                    | Sube una imagen a un registro (ej. Docker Hub).                                    |
-|                              | `docker rmi [imagen]`                     | Elimina una imagen local.                                                          |
-| **Redes y Volúmenes**        | `docker network ls`                       | Lista todas las redes de Docker.                                                   |
-|                              | `docker network create [nombre]`          | Crea una red personalizada.                                                        |
-|                              | `docker volume ls`                        | Lista todos los volúmenes.                                                         |
+|                              | `docker exec -it [id] bash`               | Abre una terminal dentro de un contenedor.                                         |
+| **Imágenes**                 | `docker build -t [nombre] .`              | Construye una imagen con el `Dockerfile` del directorio actual.                    |
+|                              | `docker images`                           | Lista las imágenes descargadas en el equipo.                                       |
+|                              | `docker pull [imagen]`                    | Descarga una imagen de Docker Hub.                                                 |
+|                              | `docker push [imagen]`                    | Sube una imagen a un registro, como Docker Hub.                                    |
+|                              | `docker rmi [imagen]`                     | Borra una imagen del equipo.                                                       |
+| **Redes y volúmenes**        | `docker network ls`                       | Lista las redes de Docker.                                                         |
+|                              | `docker network create [nombre]`          | Crea una red.                                                                      |
+|                              | `docker volume ls`                        | Lista los volúmenes.                                                               |
 |                              | `docker volume create [nombre]`           | Crea un volumen.                                                                   |
-| **Docker Compose**           | `docker-compose up -d`                    | Inicia todos los servicios definidos en `docker-compose.yml` en segundo plano.     |
-|                              | `docker-compose down`                     | Detiene y elimina los contenedores, redes y volúmenes definidos en el archivo.     |
-|                              | `docker-compose logs`                     | Muestra los logs de todos los servicios.                                           |
-|                              | `docker-compose build`                    | Reconstruye las imágenes de los servicios si hay cambios en los `Dockerfile`.      |
-| **Instrucciones Dockerfile** | `FROM [imagen]`                           | Define la imagen base para construir la nueva imagen.                              |
-|                              | `RUN [comando]`                           | Ejecuta un comando durante la construcción de la imagen (ej. instalar paquetes).   |
-|                              | `COPY [origen] [destino]`                 | Copia archivos del anfitrión al contenedor.                                        |
-|                              | `ADD [origen] [destino]`                  | Similar a `COPY`, pero también soporta URLs y descompresión automática.            |
-|                              | `WORKDIR [directorio]`                    | Establece el directorio de trabajo dentro del contenedor.                          |
-|                              | `ENV [variable]=valor`                    | Define una variable de entorno en el contenedor.                                   |
-|                              | `CMD [comando]`                           | Define el comando por defecto que se ejecutará al iniciar el contenedor.           |
-|                              | `ENTRYPOINT [comando]`                    | Configura el punto de entrada del contenedor (similar a `CMD`, pero más flexible). |
-|                              | `EXPOSE [puerto]`                         | Declara qué puertos escucha el contenedor (no los mapea al anfitrión).             |
-|                              | `VOLUME [directorio]`                     | Crea un punto de montaje para un volumen en el contenedor.                         |
+| **Docker Compose**           | `docker compose up -d`                    | Arranca en segundo plano los servicios del archivo.                                |
+|                              | `docker compose down`                     | Detiene los servicios y borra sus contenedores y redes. Los volúmenes se conservan. |
+|                              | `docker compose logs`                     | Muestra los registros de los servicios.                                            |
+|                              | `docker compose build`                    | Reconstruye las imágenes si ha cambiado algún `Dockerfile`.                        |
+| **Dockerfile**               | `FROM [imagen]`                           | Imagen de la que se parte.                                                         |
+|                              | `RUN [comando]`                           | Ejecuta una orden al construir la imagen, por ejemplo para instalar un programa.   |
+|                              | `COPY [origen] [destino]`                 | Copia archivos del equipo a la imagen.                                             |
+|                              | `ADD [origen] [destino]`                  | Como `COPY`, pero también descarga desde una URL y descomprime archivos.           |
+|                              | `WORKDIR [directorio]`                    | Directorio de trabajo dentro de la imagen.                                         |
+|                              | `ENV [variable]=valor`                    | Define una variable de entorno.                                                    |
+|                              | `CMD [comando]`                           | Orden que se ejecuta al arrancar el contenedor. Se puede cambiar en `docker run`.  |
+|                              | `ENTRYPOINT [comando]`                    | Programa que se ejecuta siempre al arrancar. Lo que se escriba al final de `docker run` se le pasa como argumento. |
+|                              | `EXPOSE [puerto]`                         | Indica en qué puerto escucha la aplicación. No lo publica.                         |
+|                              | `VOLUME [directorio]`                     | Indica que un directorio debe guardarse en un volumen.                             |

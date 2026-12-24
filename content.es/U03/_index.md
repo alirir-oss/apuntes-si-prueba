@@ -73,4 +73,4 @@ docker run -it --rm ubuntu:latest bash
 ```
 
 > [!TIP]
-> Practica **siempre** escribiendo los comandos tú mismo en lugar de copiarlos y pegarlos. La memoria muscular es parte del aprendizaje y te ayudará a detectar errores de sintaxis.
+> Practica **siempre** escribiendo los comandos tú mismo en lugar de copiarlos y pegarlos. Así recordarás mejor la sintaxis y aprenderás a detectar los errores.

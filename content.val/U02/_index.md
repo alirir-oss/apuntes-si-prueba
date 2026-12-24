@@ -7,7 +7,7 @@ bookCollapseSection: true
 
 # Unitat 2. Instal·lació de sistemes operatius
 
-El **sistema operatiu** és el programa que fa d'intermediari entre el maquinari que vas estudiar en la Unitat 1 i les aplicacions que desenvolupareu. Quan el vostre programa obri un fitxer, reserva memòria o es connecta a la xarxa, en realitat li ho està demanant al sistema operatiu. Per això, entendre com funciona i saber instal·lar-lo i configurar-lo és la base de tot el que fareu en la resta del mòdul.
+El **sistema operatiu** és el programa que fa d'intermediari entre el maquinari que vas estudiar en la Unitat 1 i les aplicacions que desenvolupareu. Quan el vostre programa obri un fitxer, reserva memòria o es connecta a la xarxa, li ho demana al sistema operatiu. Per això, entendre com funciona i saber instal·lar-lo i configurar-lo és la base de tot el que fareu en la resta del mòdul.
 
 Aquesta unitat té tres parts:
 
@@ -38,7 +38,7 @@ Aquesta unitat treballa el **RA2** del mòdul *Sistemes Informàtics* (0483): **
 | Apartat | Què aprendràs |
 | --- | --- |
 | [1. Arquitectura de sistemes operatius]({{< relref "/U02/01-Arquitectura-SO-VAL.md" >}}) | Què és un sistema operatiu, com ha evolucionat i quins tipus d'arquitectura hi ha (monolítica, micronucli, híbrida…). |
-| [2. Elements d'un sistema operatiu]({{< relref "/U02/02-Elementos-SO-VAL.md" >}}) | Funcions principals, modes d'operació del processador i components clau: gestió de processos, memòria, fitxers i dispositius. |
+| [2. Elements d'un sistema operatiu]({{< relref "/U02/02-Elementos-SO-VAL.md" >}}) | Funcions principals, modes d'operació del processador i components: nucli, shell, sistema de fitxers i controladors. |
 | [3. Llicències dels sistemes operatius]({{< relref "/U02/03-Licencias-SO-VAL.md" >}}) | Programari lliure i propietari, tipus de llicència i criteris per a comparar sistemes operatius. |
 
 **Bloc B: preparar i instal·lar el sistema**
@@ -54,7 +54,7 @@ Aquesta unitat treballa el **RA2** del mòdul *Sistemes Informàtics* (0483): **
 | Apartat | Què aprendràs |
 | --- | --- |
 | [7. Sistemes de virtualització]({{< relref "/U02/07-Sistemas-Virtualizacion-VAL.md" >}}) | Concepte de virtualització, tipus d'hipervisor, Oracle VirtualBox i els seus modes de xarxa. |
-| [8. Contenidors]({{< relref "/U02/08-Contenedores-VAL.md" >}}) | Què és Docker, diferències amb les màquines virtuals i conceptes clau: imatges, contenidors, volums i xarxes. |
+| [8. Contenidors]({{< relref "/U02/08-Contenedores-VAL.md" >}}) | Què és Docker, diferències amb les màquines virtuals i conceptes bàsics: imatges, contenidors, volums i xarxes. |
 | [9. Tutorial de Docker]({{< relref "/U02/09-Tutorial-Docker-VAL.md" >}}) | Ordres bàsiques per a descarregar imatges i gestionar contenidors. |
 | [10. Bones pràctiques amb Docker]({{< relref "/U02/10-Buenas-Practicas-Docker-VAL.md" >}}) | Construir imatges pròpies, publicar-les en un repositori i construccions en diverses etapes (*multi-stage builds*). |
 | [11. WSL]({{< relref "/U02/11-WSL-VAL.md" >}}) | El subsistema de Windows per a Linux: versions, requisits, instal·lació i ordres principals. |

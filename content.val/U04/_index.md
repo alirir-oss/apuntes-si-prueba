@@ -7,9 +7,9 @@ bookCollapseSection: true
 
 # Unitat 4. Administració de sistemes operatius i usuaris
 
-En aquesta unitat et poses, per primera vegada, en el paper d'**administrador del sistema**. Aprendràs a decidir **qui** pot utilitzar un equip, **què** pot fer cada persona amb els fitxers i **com** comprovar què s'està executant i quants recursos consumix.
+En aquesta unitat faràs d'**administrador del sistema**. Aprendràs a decidir qui pot utilitzar un equip, què pot fer cada persona amb els fitxers i com comprovar què s'està executant i quants recursos consumix.
 
-No es tracta que vos convertiu en administradors de sistemes, sinó que conegueu el bàsic que qualsevol desenvolupador necessita: el servidor on desplegueu una aplicació tindrà usuaris, permisos i contrasenyes, i quan una aplicació vaja lenta, haureu de saber mirar quin procés està consumint la CPU o la memòria.
+L'objectiu és que conegueu el bàsic que necessita qualsevol desenvolupador: el servidor on desplegueu una aplicació tindrà usuaris, permisos i contrasenyes, i quan una aplicació vaja lenta, haureu de saber mirar quin procés està consumint la CPU o la memòria.
 
 ## Resultat d'aprenentatge
 

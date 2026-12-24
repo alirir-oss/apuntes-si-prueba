@@ -1,14 +1,13 @@
 ---
-title: 6. Actualizaciones de los Sistemas Operativos
+title: "6. Instalación y actualizaciones"
 weight: 6
 ---
 
-Un SO recién instalado no está terminado: tiene meses de retraso en actualizaciones, probablemente le faltan controladores y todavía no tiene tus programas. Esta página cubre todo lo que haces desde que arranca el instalador hasta que el equipo queda listo para trabajar, y cómo se diagnostica cuando algo no va bien.
-
+Cuando termina la instalación de un sistema operativo todavía queda trabajo: le faltan las actualizaciones de los últimos meses, quizá algún controlador y tus programas. En este apartado verás todos los pasos, desde que arranca el instalador hasta que el equipo está listo para trabajar, y cómo encontrar el problema cuando algo no funciona.
 
 ## 1. Instalación de un SO cliente
 
-Un SO **cliente** es el que se instala en el equipo de una persona (escritorio o portátil): Windows 10/11, Ubuntu Desktop, Linux Mint... Se diferencia de un SO **servidor**, que estudiaremos en la página 4.
+Un sistema operativo **cliente** es el que se instala en el equipo de una persona, de sobremesa o portátil: Windows 11, Ubuntu Desktop, Linux Mint… Un sistema operativo **servidor** está preparado para dar servicio a otros equipos; instalarás uno en la Unidad 4.
 
 ### 1.1 Windows
 
@@ -27,7 +26,6 @@ Las fases habituales de una instalación **limpia** son:
 #### Requisitos de Windows 11
 Según las especificaciones publicadas por Microsoft, Windows 11 pide un procesador de 64 bits compatible, 4 GB de RAM, 64 GB de almacenamiento, firmware UEFI con Secure Boot y un módulo TPM 2.0. Consulta siempre la página oficial de la versión que instalas: los requisitos pueden cambiar.
 
-
 ### 1.2 Ubuntu (y otras distribuciones de escritorio)
 
 1. **Arrancar desde el medio.** La ISO de Ubuntu ofrece un modo **live**: puedes probar todo el sistema desde el USB sin instalar nada, útil para comprobar que el hardware funciona antes de decidir.
@@ -41,9 +39,9 @@ Según las especificaciones publicadas por Microsoft, Windows 11 pide un procesa
 
 Las opciones exactas del instalador cambian entre versiones, pero la estructura es siempre la misma: **idioma → disco → usuario → copia → reinicio**.
 
-### 1.3 Configuración inicial
+### 1.3. Configuración inicial
 
-Cuando el sistema arranca por primera vez, antes de usarlo en serio, repasa:
+Cuando el sistema arranque por primera vez, comprueba lo siguiente:
 
 | Qué | Por qué | Windows | Ubuntu |
 |---|---|---|---|
@@ -55,7 +53,7 @@ Cuando el sistema arranca por primera vez, antes de usarlo en serio, repasa:
 
 ## 2. Actualizaciones
 
-La imagen de instalación puede tener meses o años de antigüedad. Si no actualizas, tienes un sistema con vulnerabilidades conocidas desde el primer minuto. Por eso, **lo primero que se hace al acabar una instalación es actualizar**.
+La imagen con la que instalas puede tener meses o años. Durante ese tiempo se han descubierto fallos de seguridad que ya son públicos. Por eso **lo primero que se hace al terminar una instalación es actualizar**.
 
 Hay tres tipos de actualización que conviene distinguir:
 
@@ -74,7 +72,7 @@ winget upgrade               # programas (no solo Windows) con actualización di
 
 ### 2.2 En Ubuntu y Debian
 
-El gestor de paquetes `apt` trabaja en dos tiempos, y la confusión entre los dos es muy frecuente:
+En Ubuntu y Debian, los programas se instalan y se actualizan con el **gestor de paquetes** `apt`. Un *paquete* es un archivo que contiene un programa listo para instalar. La actualización se hace con dos órdenes que se confunden a menudo:
 
 ```bash
 sudo apt update              # actualiza la LISTA de paquetes disponibles (no instala nada)
@@ -84,10 +82,9 @@ apt list --upgradable        # muestra qué se puede actualizar
 
 Hay que ejecutarlos **en ese orden**: `update` descarga las novedades del catálogo, y `upgrade` las aplica. Si solo haces `upgrade`, instalas según un catálogo desactualizado. Ubuntu también tiene el **Gestor de actualizaciones** gráfico y, por defecto, aplica automáticamente las actualizaciones de seguridad.
 
-
 ## 3. Instalar, desinstalar y actualizar aplicaciones
 
-El criterio RA2.h pide saber gestionar las aplicaciones. La idea es la misma en todos los sistemas (**instalar, desinstalar, actualizar**), pero cambia la herramienta.
+En todos los sistemas hay que saber instalar, actualizar y desinstalar programas. Cambia la herramienta que se usa.
 
 ### 3.1 En Windows
 
@@ -129,7 +126,6 @@ También existen paquetes **Snap** (`snap install`) y **Flatpak**, que incluyen 
 | Actualizar todo | `winget upgrade --all` | `sudo apt update && sudo apt upgrade` |
 | Desinstalar | `winget uninstall` | `sudo apt remove` / `purge` |
 
-
 ## 4. Controladores de dispositivos
 
 Un **controlador** (*driver*) es el software que permite al SO comunicarse con un componente concreto. Sin él, el dispositivo puede no funcionar, o funcionar con un controlador **genérico** que solo ofrece las funciones básicas: una tarjeta gráfica dedicada que muestra la imagen pero sin aceleración 3D, por ejemplo.
@@ -138,7 +134,7 @@ Un **controlador** (*driver*) es el software que permite al SO comunicarse con u
 
 Windows instala muchos controladores durante la instalación o poco después mediante Windows Update. Para hardware que busca el máximo rendimiento (sobre todo **tarjetas gráficas**), conviene bajar el controlador oficial más reciente desde la web del fabricante (NVIDIA, AMD, Intel...).
 
-La pieza central es el **Administrador de dispositivos** (`devmgmt.msc`):
+Se gestionan desde el **Administrador de dispositivos** (`devmgmt.msc`):
 
 - Un **triángulo amarillo con un signo de exclamación** indica un dispositivo con problema; si se muestra como «Dispositivo desconocido», no hay controlador.
 - En las **Propiedades** del dispositivo, la ficha *Controlador* permite **actualizar**, **revertir al controlador anterior** (útil cuando un controlador nuevo da problemas) o **desinstalar** el dispositivo para que Windows lo vuelva a detectar.
@@ -165,11 +161,9 @@ sudo ubuntu-drivers install  # instala los recomendados
 
 Si en `lspci -k` un dispositivo no muestra ninguna línea **Kernel driver in use**, ese componente no tiene controlador cargado.
 
-
-
 ### 4.3 Método de diagnóstico
 
-Cuando un dispositivo no funciona, sigue siempre el mismo camino:
+Cuando un dispositivo no funcione, sigue estos pasos:
 
 1. **Detecta**: ¿aparece en el sistema? (`Administrador de dispositivos`; `lspci`/`lsusb`).
 2. **Identifica** el modelo exacto.
@@ -177,4 +171,3 @@ Cuando un dispositivo no funciona, sigue siempre el mismo camino:
 4. **Actualiza** por Windows Update/gestor de paquetes o desde la web del fabricante.
 5. **Vuelve atrás** si el problema empezó con una actualización (revertir controlador).
 6. **Documenta** lo que has hecho y el resultado.
-

@@ -1,11 +1,11 @@
 ---
-title: 3. Licencias de los Sistemas Operativos
+title: "3. Licencias de los sistemas operativos"
 weight: 3
 ---
 
 ## 1. Licencias y cómo comparar sistemas operativos
 
-El criterio RA2.c de la unidad te pide **comparar sistemas operativos** por requisitos, características, campo de aplicación y licencia. La licencia es la parte que más se descuida y más problemas da.
+Para elegir un sistema operativo hay que comparar sus requisitos, sus características, para qué se va a usar y su **licencia**, que es el texto legal que dice qué se puede hacer con el programa. La licencia es la parte que más se olvida y la que más problemas da después.
 
 ### 1.1 Tipos de software según la licencia
 
@@ -19,7 +19,6 @@ El criterio RA2.c de la unidad te pide **comparar sistemas operativos** por requ
 
 Dentro del software libre hay dos familias de licencias: las **copyleft** (como la **GPL**, que exige que las obras derivadas mantengan la misma libertad; el núcleo Linux es GPL) y las **permisivas** (como **MIT** o **BSD**, que permiten incluir el código en productos cerrados).
 
-
 ### 1.2 Licencias de Windows: de qué depende lo que pagas
 
 En el ámbito profesional, Windows se puede adquirir de maneras distintas:
@@ -28,14 +27,14 @@ En el ámbito profesional, Windows se puede adquirir de maneras distintas:
 - **Retail** (comercial): se compra suelta y, en general, se puede transferir a otro equipo.
 - **Por volumen**: para empresas y centros educativos, con una sola clave o contrato para muchos equipos.
 
-Además, Windows Server se licencia con reglas propias (por núcleos de procesador y con licencias de acceso de cliente). No hace falta que las memorices: lo importante es saber que **antes de desplegar** un SO propietario hay que comprobar que la licencia cubre el número de equipos y el uso previsto. Para practicar existen **versiones de evaluación** gratuitas y temporales, que el fabricante publica para pruebas.
+Windows Server tiene reglas propias: se paga según los núcleos del procesador y, además, por cada usuario o equipo que se conecta. No hace falta que las memorices. Quédate con esto: **antes de instalar** un sistema propietario en una empresa hay que comprobar que la licencia cubre el número de equipos y el uso que se le va a dar. Para practicar existen **versiones de evaluación**, gratuitas durante un tiempo limitado.
 
 ### 1.3 Tabla comparativa de sistemas actuales
 
 | Sistema | Licencia | Campo de aplicación habitual | Observaciones |
 |---|---|---|---|
 | Windows 10/11 | Propietaria | Escritorio y portátil, ofimática, juegos | Tiene requisitos mínimos de hardware que debes consultar por versión |
-| Windows Server | Propietaria | Servidores de empresa | Se trata en la página 4 |
+| Windows Server | Propietaria | Servidores de empresa | Lo instalarás en la Unidad 4 |
 | Ubuntu, Debian, Fedora... | Libre (GPL y otras) | Escritorio, servidores, desarrollo | Muchas distribuciones, un mismo núcleo |
 | macOS | Propietaria | Escritorio de Apple | Solo en hardware de Apple |
 | Android | Libre en la base, con componentes propietarios | Móviles y tabletas | Basado en el núcleo Linux |

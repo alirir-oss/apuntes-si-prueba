@@ -21,7 +21,7 @@ Aquesta unitat treballa el **RA3** del mòdul *Sistemes Informàtics* (0483): **
 
 | Criteri d'avaluació | On es treballa |
 | --- | --- |
-| a) S'han comparat sistemes d'arxius. | Apartat 4.1 |
+| a) S'han comparat sistemes de fitxers. | Apartat 4.1 |
 | b) S'ha identificat l'estructura i la funció dels directoris del sistema operatiu. | Apartat 1.5 |
 | c) S'han utilitzat eines en entorn gràfic i ordres per a localitzar informació en el sistema d'arxius. | Apartats 2.6, 3.4 i 4.3 |
 | d) S'han creat diferents tipus de particions i unitats lògiques. | Apartat 4.2 |
@@ -38,7 +38,7 @@ Aquesta unitat treballa el **RA3** del mòdul *Sistemes Informàtics* (0483): **
 | [1. Introducció a la shell]({{< relref "/U03/U03.01-Introduccion-Shell-VAL.md" >}}) | Què és una shell, sintaxi de les ordres, ajuda, estructura de directoris, rutes i comodins. |
 | [2. Fitxers, directoris i permisos]({{< relref "/U03/U03.02-Ficheros-Permisos-VAL.md" >}}) | Crear, copiar, moure, buscar fitxers i donar permís d'execució. |
 | [3. Redireccions, canonades i filtres]({{< relref "/U03/U03.03-Redirecciones-Filtros-VAL.md" >}}) | Combinar ordres i processar text. |
-| [4. Emmagatzematge i còpies de seguretat]({{< relref "/U03/U03.04-Almacenamiento-Copias-VAL.md" >}}) | Sistemes d'arxius, particions, volums lògics, localització d'informació i còpies. |
+| [4. Emmagatzematge i còpies de seguretat]({{< relref "/U03/U03.04-Almacenamiento-Copias-VAL.md" >}}) | Sistemes de fitxers, particions, volums lògics, localització d'informació i còpies. |
 
 **Bloc B: *scripting* en Bash**
 
@@ -73,4 +73,4 @@ docker run -it --rm ubuntu:latest bash
 ```
 
 > [!TIP]
-> Practica **sempre** escrivint les ordres tu mateix en lloc de copiar-les i apegar-les. La memòria muscular forma part de l'aprenentatge i t'ajudarà a detectar errors de sintaxi.
+> Practica **sempre** escrivint les ordres tu mateix en lloc de copiar-les i apegar-les. Així recordaràs millor la sintaxi i aprendràs a detectar els errors.
