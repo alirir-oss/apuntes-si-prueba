@@ -46,9 +46,25 @@ Todas las prácticas se hacen en **máquinas virtuales** (Unidad 2). Antes de em
 
 | Máquina virtual | Apartados |
 | --- | --- |
-| **Ubuntu 26.04 LTS** (escritorio); **dos máquinas** para la práctica 1.1 | 1, 1.1, 4, 5 y 5.1 |
+| **cliente**: Ubuntu 26.04 LTS (escritorio) | 1, 1.1, 4, 5 y 5.1 |
+| **srv**: Ubuntu Server 26.04 LTS (se instala en la práctica 1.1) | 1.1 |
 | **Windows 11 Pro o Education** | 2, 3, 4 y 5.1 |
 | **Windows Server 2025** (se instala en la práctica 2.1) | 2.1, 2.2 y 4 |
+
+### La red del laboratorio
+
+Todas las máquinas se conectan a la misma **Red NAT** de VirtualBox, `NatNetwork`, con el rango `10.0.2.0/24`. Cada una tendrá **siempre la misma IP** durante el resto del curso, porque las unidades 6 y 7 continúan sobre este mismo laboratorio:
+
+| Equipo | IP | Dónde se configura |
+| --- | --- | --- |
+| Puerta de enlace (la crea VirtualBox) | `10.0.2.1` | Al crear la Red NAT |
+| **DC01**: Windows Server 2025 | `10.0.2.10` | Práctica 2.1 |
+| **srv**: Ubuntu Server | `10.0.2.20` | Práctica 1.1. Es la misma máquina que usarás en las unidades 6 y 7 |
+| **cliente**: Ubuntu de escritorio | `10.0.2.50` | Práctica 1.1 |
+| **Windows 11** | `10.0.2.60` | Práctica 2.2 |
+
+> [!IMPORTANT]
+> En VirtualBox, **NAT** y **Red NAT** son opciones distintas. Con **NAT**, cada máquina queda aislada en su propia red (normalmente recibe la IP `10.0.2.15`) y no puede comunicarse con las demás. Elige siempre **Red NAT**.
 
 > [!WARNING]
 > La edición **Windows 11 Home** no incluye algunas herramientas que se usan en esta unidad, como *Usuarios y grupos locales* (`lusrmgr.msc`) o la *Directiva de seguridad local* (`secpol.msc`). Usa una máquina virtual con la edición Pro o Education.

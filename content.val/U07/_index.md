@@ -53,12 +53,12 @@ La unitat disposa de **12 hores**. Hi ha poca teoria: quasi tot són pràctiques
 
 ## Entorn de pràctiques
 
-Es manté l'entorn de la [Unitat 6]({{< relref "/U06/_index.md" >}}): Xarxa NAT `RedServicios` (`192.168.100.0/24`), servidor **srv** en `192.168.100.10` i **client** Ubuntu d'escriptori amb IP per DHCP.
+Es manté l'entorn de la [Unitat 6]({{< relref "/U06/_index.md" >}}): Xarxa NAT `NatNetwork` (`10.0.2.0/24`), servidor **srv** en `10.0.2.20` i **client** Ubuntu d'escriptori en `10.0.2.50` (amb la reserva DHCP que vas crear en Kea).
 
 ```mermaid
 graph LR
     CLI["client · Ubuntu 26.04 escriptori<br/>navegador · Nmap · destinació de les còpies"] -- "SSH (només amb clau)<br/>HTTP" --> SRV
-    subgraph SRV["srv · Ubuntu Server 26.04 · 192.168.100.10"]
+    subgraph SRV["srv · Ubuntu Server 26.04 · 10.0.2.20"]
         FW["ufw + fail2ban"]
         NG["Nginx :80<br/>web · nube · panel · docs"]
         AG["AdGuard Home :53"]
