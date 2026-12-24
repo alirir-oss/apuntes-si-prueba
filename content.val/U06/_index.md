@@ -108,6 +108,12 @@ Des del client (canvia `alumne` pel teu usuari del servidor):
 ssh alumne@10.0.2.20
 ```
 
+També pots connectar-te **des de l'amfitrió** (el teu ordinador) amb el reenviament de ports que vas configurar en la [pràctica de Samba]({{< relref "/U04/U04.02-Practica-Samba-VAL.md#connectar-se-a-srv-per-ssh-des-de-lamfitrió" >}}):
+
+```bash
+ssh -p 2222 alumne@127.0.0.1
+```
+
 ### Ports que utilitzarà el servidor
 
 Al final de la unitat, el servidor tindrà aquests serveis escoltant. Tin-ho a mà: la majoria dels errors d'aquesta unitat són **dos serveis intentant utilitzar el mateix port**.

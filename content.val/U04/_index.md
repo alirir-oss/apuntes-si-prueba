@@ -46,7 +46,8 @@ Totes les pràctiques es fan en **màquines virtuals** (Unitat 2). Abans de come
 
 | Màquina virtual | Apartats |
 | --- | --- |
-| **Ubuntu 26.04 LTS** (escriptori); **dues màquines** per a la pràctica 1.1 | 1, 1.1, 4, 5 i 5.1 |
+| **client**: Ubuntu 26.04 LTS (escriptori) | 1, 1.1, 4, 5 i 5.1 |
+| **srv**: Ubuntu Server 26.04 LTS (s'instal·la en la pràctica 1.1) | 1.1 |
 | **Windows 11 Pro o Education** | 2, 3, 4 i 5.1 |
 | **Windows Server 2025** (s'instal·la en la pràctica 2.1) | 2.1, 2.2 i 4 |
 
@@ -58,7 +59,7 @@ Totes les màquines es connecten a la mateixa **Xarxa NAT** de VirtualBox, `NatN
 | --- | --- | --- |
 | Porta d'enllaç (la crea VirtualBox) | `10.0.2.1` | En crear la Xarxa NAT |
 | **DC01**: Windows Server 2025 | `10.0.2.10` | Pràctica 2.1 |
-| **srv**: servidor Linux | `10.0.2.20` | Pràctica 1.1. És la mateixa màquina que utilitzaràs en les unitats 6 i 7 |
+| **srv**: Ubuntu Server | `10.0.2.20` | Pràctica 1.1. És la mateixa màquina que utilitzaràs en les unitats 6 i 7 |
 | **client**: Ubuntu d'escriptori | `10.0.2.50` | Pràctica 1.1 |
 | **Windows 11** | `10.0.2.60` | Pràctica 2.2 |
 

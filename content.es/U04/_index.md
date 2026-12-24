@@ -46,7 +46,8 @@ Todas las prácticas se hacen en **máquinas virtuales** (Unidad 2). Antes de em
 
 | Máquina virtual | Apartados |
 | --- | --- |
-| **Ubuntu 26.04 LTS** (escritorio); **dos máquinas** para la práctica 1.1 | 1, 1.1, 4, 5 y 5.1 |
+| **cliente**: Ubuntu 26.04 LTS (escritorio) | 1, 1.1, 4, 5 y 5.1 |
+| **srv**: Ubuntu Server 26.04 LTS (se instala en la práctica 1.1) | 1.1 |
 | **Windows 11 Pro o Education** | 2, 3, 4 y 5.1 |
 | **Windows Server 2025** (se instala en la práctica 2.1) | 2.1, 2.2 y 4 |
 
@@ -58,7 +59,7 @@ Todas las máquinas se conectan a la misma **Red NAT** de VirtualBox, `NatNetwor
 | --- | --- | --- |
 | Puerta de enlace (la crea VirtualBox) | `10.0.2.1` | Al crear la Red NAT |
 | **DC01**: Windows Server 2025 | `10.0.2.10` | Práctica 2.1 |
-| **srv**: servidor Linux | `10.0.2.20` | Práctica 1.1. Es la misma máquina que usarás en las unidades 6 y 7 |
+| **srv**: Ubuntu Server | `10.0.2.20` | Práctica 1.1. Es la misma máquina que usarás en las unidades 6 y 7 |
 | **cliente**: Ubuntu de escritorio | `10.0.2.50` | Práctica 1.1 |
 | **Windows 11** | `10.0.2.60` | Práctica 2.2 |
 

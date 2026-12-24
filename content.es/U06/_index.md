@@ -105,6 +105,12 @@ Desde el cliente (cambia `alumno` por tu usuario del servidor):
 ssh alumno@10.0.2.20
 ```
 
+También puedes conectarte **desde el anfitrión** (tu ordenador) con el reenvío de puertos que configuraste en la [práctica de Samba]({{< relref "/U04/U04.02-Practica-Samba-CAS.md#conectarse-a-srv-por-ssh-desde-el-anfitrión" >}}):
+
+```bash
+ssh -p 2222 alumno@127.0.0.1
+```
+
 ### Puertos que usará el servidor
 
 Al final de la unidad, el servidor tendrá estos servicios escuchando. Tenlo a mano: la mayoría de los errores de esta unidad son **dos servicios intentando usar el mismo puerto**.
