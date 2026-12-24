@@ -29,7 +29,7 @@ Aquesta unitat treballa el **RA7** del mòdul *Sistemes Informàtics* (0483): **
 | --- | --- |
 | a) S'ha classificat programari en funció de la seua llicència i propòsit. | Apartats 4, 5 i 7 (eines de seguretat i wikis lliures o propietàries) |
 | b) S'han analitzat les necessitats específiques de programari associades a l'ús de sistemes informàtics en diferents entorns productius. | Apartats 5, 7 i 8 |
-| c) S'han realitzat tasques de documentació mitjançant l'ús d'eines ofimàtiques i de treball col·laboratiu. | Apartats 7 i 8 (wiki BookStack i informe de seguretat) |
+| c) S'han realitzat tasques de documentació mitjançant l'ús d'eines ofimàtiques i de treball col·laboratiu. | Apartats 7 i 8 (wiki Wiki.js i informe de seguretat) |
 | d) S'han utilitzat sistemes de correu i missatgeria electrònica. | Apartats 1 (correu electrònic i *phishing*) i 8 (comunicació d'incidents) |
 | e) S'han utilitzat els serveis de transferència de fitxers. | Apartats 2 i 6 (SCP, SFTP i còpies remotes) |
 | f) S'han utilitzat mètodes de cerca de documentació tècnica mitjançant l'ús de serveis d'Internet. | Apartats 1 i 7 (avisos de seguretat, documentació oficial) |
@@ -47,7 +47,7 @@ La unitat disposa de **12 hores**. Hi ha poca teoria: quasi tot són pràctiques
 | [4. Pràctica: bloquejar atacs amb fail2ban]({{< relref "/U07/U07.04-Practica-Fail2ban-VAL.md" >}}) | Bloquejar IP que fallen en SSH o que busquen pàgines que no existixen. | 2 h |
 | [5. Pràctica: tauler de monitoratge d'accessos]({{< relref "/U07/U07.05-Practica-Panel-Monitorizacion-VAL.md" >}}) | Veure en el navegador, en temps real, qui es connecta i qui està bloquejat. | 2 h |
 | [6. Pràctica: actualitzacions i còpies de seguretat]({{< relref "/U07/U07.06-Practica-Actualizaciones-Copias-VAL.md" >}}) | Actualitzacions automàtiques i còpies xifrades amb restic. | 1,5 h |
-| [7. Pràctica: documentar el servidor amb BookStack]({{< relref "/U07/U07.07-Practica-BookStack-VAL.md" >}}) | Muntar una wiki semblant a Confluence i documentar el servidor. | 2 h |
+| [7. Pràctica: documentar el servidor amb Wiki.js]({{< relref "/U07/U07.07-Practica-WikiJS-VAL.md" >}}) | Muntar una wiki semblant a Confluence i documentar el servidor. | 2 h |
 | [8. Bones pràctiques i informe de seguretat]({{< relref "/U07/U07.08-Informe-Seguridad-VAL.md" >}}) | Resum de bones pràctiques i informe final del servidor. | 0,5 h |
 | [Annex. Ampliació: auditar el servidor]({{< relref "/U07/U07.09-Anexo-Auditoria-VAL.md" >}}) | Opcional: auditoria amb Lynis i anàlisi d'imatges amb Trivy. | — |
 
@@ -63,7 +63,7 @@ graph LR
         NG["Nginx :80<br/>web · nube · panel · docs"]
         AG["AdGuard Home :53"]
         GA["GoAccess<br/>tauler d'accessos"]
-        BS["BookStack + MariaDB"]
+        BS["Wiki.js + PostgreSQL"]
     end
 ```
 
@@ -79,4 +79,4 @@ En acabar la unitat, el servidor tindrà aquests ports accessibles **des de la x
 | 67/UDP | DHCP (Kea) | Xarxa local |
 | 80/TCP | Nginx: `web`, `nube`, `panel` i `docs` | Xarxa local |
 | 3000/TCP | Tauler d'AdGuard Home | **Només** `127.0.0.1` (a través d'un túnel SSH) |
-| 7890, 8081 i 6875/TCP | GoAccess, FileBrowser i BookStack | **Només** `127.0.0.1` (a través de Nginx) |
+| 7890, 8081 i 3001/TCP | GoAccess, FileBrowser i Wiki.js | **Només** `127.0.0.1` (a través de Nginx) |
