@@ -7,9 +7,9 @@ bookCollapseSection: true
 
 # Unidad 4. Administración de sistemas operativos y usuarios
 
-En esta unidad te pones, por primera vez, en el papel de **administrador del sistema**. Aprenderás a decidir **quién** puede usar un equipo, **qué** puede hacer cada persona con los ficheros y **cómo** comprobar qué se está ejecutando y cuántos recursos consume.
+En esta unidad harás de **administrador del sistema**. Aprenderás a decidir quién puede usar un equipo, qué puede hacer cada persona con los ficheros y cómo comprobar qué se está ejecutando y cuántos recursos consume.
 
-No se trata de que os convirtáis en administradores de sistemas, sino de que conozcáis lo básico que cualquier desarrollador necesita: el servidor donde despleguéis una aplicación tendrá usuarios, permisos y contraseñas, y cuando una aplicación vaya lenta, tendréis que saber mirar qué proceso está consumiendo la CPU o la memoria.
+El objetivo es que conozcáis lo básico que necesita cualquier desarrollador: el servidor donde despleguéis una aplicación tendrá usuarios, permisos y contraseñas, y cuando una aplicación vaya lenta, tendréis que saber mirar qué proceso está consumiendo la CPU o la memoria.
 
 ## Resultado de aprendizaje
 

@@ -3,26 +3,26 @@ title: "9. Tutorial de Docker"
 weight: 9
 ---
 
-## Què és Docker?
+## Abans de començar
 
-Docker es diferencia de les màquines virtuals en què no reserva recursos de l'ordinador amfitrió (*host*), sinó que fa ús del kernel i dels recursos que necessita en cada moment. Per tant, ens permetrà aixecar molts més contenidors en un mateix ordinador amb menys recursos, ja que aquests s'aniran alliberant i ocupant segons la demanda.
+A diferència d'una màquina virtual, un contenidor no reserva memòria ni processador en arrancar: utilitza el nucli de l'equip i només els recursos que necessita en cada moment. Per això en un mateix ordinador caben molts més contenidors que màquines virtuals.
 
-### Docker File
+### El Dockerfile
 
-El Dockerfile és un fitxer que conté tota la informació de la imatge de Docker. La imatge de Docker conté tant les biblioteques com el sistema operatiu i el codi de la nostra aplicació. Quan volem posar en marxa tot això, el que fem és "executar" aquesta imatge de Docker.
+El **Dockerfile** és un fitxer de text amb les instruccions per a crear una **imatge**. La imatge conté el necessari perquè funcione la nostra aplicació: els fitxers bàsics del sistema, les biblioteques i el codi.
 
-El Dockerfile té una sèrie de dades que indiquen com crear una imatge; l'executem i ens genera una imatge per a desplegar.
+Amb el Dockerfile es construïx la imatge, i amb la imatge s'arranca el contenidor: Dockerfile → imatge → contenidor.
 
 ## Ordres de Docker
 
-Per a executar una imatge utilitzem:
+Per a arrancar un contenidor a partir d'una imatge s'utilitza `docker run`:
 
 ```bash
 docker run <nom imatge>
 docker run postgres
 ```
 
-Per a saber el nom de les imatges podem consultar:
+Els noms de les imatges es poden consultar en Docker Hub:
 
 [https://hub.docker.com/](https://hub.docker.com/)
 
@@ -30,9 +30,9 @@ Per a saber el nom de les imatges podem consultar:
 docker run <imatge>
 ```
 
-Descarrega simplement la imatge de Docker.
+Si la imatge no està en l'equip, `docker run` la descarrega primer.
 
-De vegades, algunes imatges ens demanaran variables d'entorn per a poder executar-se; en aquest cas, Postgres ens demana la contrasenya de la base de dades. Li la donem:
+Algunes imatges necessiten **variables d'entorn**, és a dir, valors de configuració que se'ls passen en arrancar. La de PostgreSQL, per exemple, exigix la contrasenya de la base de dades:
 
 ```bash
 docker run -e POSTGRES_PASSWORD=password postgres
@@ -68,13 +68,13 @@ docker run -d <imatge>
 
 ## Exemple de Dockerfile
 
-Descarregarem un codi d'exemple d'una aplicació en NodeJS:
+Crearem la imatge d'una aplicació d'exemple feta amb Node.js. Primer, descarrega el codi:
 
 [https://github.com/pablokbs/peladonerd/tree/master/docker/12/app](https://github.com/pablokbs/peladonerd/tree/master/docker/12/app)
 
-Creem un fitxer anomenat Dockerfile.
+Dins de la carpeta del codi, crea un fitxer anomenat `Dockerfile` (sense extensió).
 
-Per a crear una imatge de Docker sempre caldrà utilitzar un FROM, és a dir, una imatge pare que ens permeta generar la nostra.
+Tots els Dockerfile comencen amb `FROM`, que indica la imatge de la qual es partix:
 
 ```
 FROM node:12.22.1-alpine3.11
@@ -86,31 +86,31 @@ RUN yarn install --production
 CMD ["node", "/app/src/index.js"]
 ```
 
-Normalment, per al FROM cal buscar una imatge relacionada amb la nostra aplicació per a no barallar-nos amb les biblioteques. Convé utilitzar les etiquetes (*tags*) per a fixar una versió i assegurar-nos que sempre funciona. Per a això, utilitzem Docker Hub. És recomanable utilitzar Alpine com a distribució de Linux en els contenidors, ja que és una distribució molt xicoteta i manejable.
+Per al **FROM**, busca en Docker Hub una imatge que ja tinga el que necessita la teua aplicació, en aquest cas Node.js. Indica sempre l'**etiqueta** (*tag*), el que va darrere dels dos punts: així fixes la versió i la imatge continuarà funcionant igual d'ací a un any. Moltes imatges tenen una variant basada en **Alpine**, una distribució de Linux molt xicoteta que ocupa poc espai.
 
-**WORKDIR** crea el directori de treball dins del contenidor; a partir d'ací, tot el que llancem es farà en aquest directori.
+**WORKDIR** crea el directori de treball dins de la imatge. Les instruccions següents s'executen en aquest directori.
 
-**COPY** farà una còpia del directori d'origen al de destinació. En aquest cas s'utilitza un "." com a origen (el directori on som quan llancem el Dockerfile) i el copiem en la destinació ".", que és el WORKDIR definit abans.
+**COPY** copia fitxers del teu equip a la imatge. El primer punt és l'origen (la carpeta des de la qual construïxes la imatge) i el segon, la destinació (el directori que has indicat en `WORKDIR`).
 
-**RUN** executarà l'ordre que li demanem; en aquest cas, compila l'aplicació que hem bolcat en el directori intern del contenidor.
+**RUN** executa una ordre mentre es construïx la imatge. En aquest cas, instal·la les biblioteques que necessita l'aplicació.
 
-Finalment, cal especificar l'ordre que volem que execute el contenidor quan s'inicie. En aquest cas volem llançar l'index.js que es troba en la carpeta "src".
+**CMD** indica què s'executa en arrancar el contenidor. En aquest cas, el fitxer `index.js` de la carpeta `src`.
 
-Una altra opció és deixar un ENTRYPOINT, que deixa oberta una finestra que ens permet introduir ordres des de fora del contenidor en el moment d'executar-lo. És útil en contenidors de Python o d'aplicacions la finalitat de les quals canviarem en temps d'execució.
+En lloc de `CMD` es pot utilitzar **ENTRYPOINT**. La diferència és que el que escrigues al final de `docker run` es passa com a argument a aquest programa. És útil per a contenidors que es comporten com una ordre del terminal.
 
-Finalment, per a executar el contenidor, executem en el directori on es troba el Dockerfile:
+Per a construir la imatge, executa aquesta ordre en la carpeta on està el Dockerfile:
 
 ```
 docker build -t <nom_imatge> .
 ```
 
-Ara tindrem l'aplicació funcionant en el port 3000.
+L'aplicació utilitza el port 3000. En el següent apartat veuràs com arrancar-la i obrir-la en el navegador.
 
 ## Ports en Docker
 
-Quan executem contenidors, aquests funcionen en una xarxa interna de Docker, que no està compartida amb la resta de l'equip ni amb la xarxa local. Per això hem de fer connexions entre aquesta xarxa interna i la xarxa local per a poder interactuar amb els serveis que aixequem en Docker.
+Els contenidors funcionen en una xarxa interna de Docker, separada de la xarxa del teu equip. Per a poder obrir l'aplicació cal unir un port de l'equip amb un del contenidor.
 
-En l'exemple en què ens trobem, vincularem el port 3000 de la xarxa de Docker amb el del nostre *localhost*.
+En aquest exemple, unim el port 3000 del teu equip amb el port 3000 del contenidor. Després, obri `http://localhost:3000` en el navegador.
 
 ```
 # Hi afegim el -d perquè s'execute en segon pla (background)
@@ -118,16 +118,16 @@ En l'exemple en què ens trobem, vincularem el port 3000 de la xarxa de Docker a
 docker run -dp 3000:3000 <nom_imatge>
 ```
 
-## Persistència de dades
+## Conservar les dades
 
-El contingut que es genera en els contenidors és volàtil, i una vegada que el contenidor mor, el contingut desapareix amb ell. Per tant, igual que es fa amb els ports, es pot fer una referència entre el contingut que es genera en el contenidor i l'emmagatzematge persistent de la màquina en què s'executa. A continuació, es mostra com fer-ho.
+El que es guarda dins d'un contenidor es perd quan aquest s'esborra. Per a conservar-ho, es connecta una carpeta del teu equip amb una carpeta del contenidor: tot el que l'aplicació hi escriga quedarà guardat en el teu equip.
 
 ```
 docker run -d -v <ruta local de persistència de dades>:<ruta interna del contenidor>
         -p 3000:3000 <nom_imatge>
 ```
 
-Un altre avantatge dels volums és que permeten modificar el codi de l'aplicació sense reconstruir la imatge.
+També es pot connectar la carpeta del codi. Així pots modificar l'aplicació sense construir la imatge de nou cada vegada:
 
 ```
 #Exemple
@@ -136,15 +136,14 @@ sudo docker run -d -v /home/usuario/cursos/curso-docker/app/etc/:/etc/todos
                 -v /home/usuario/cursos/curso-docker/app/src:/app/src primera_imagen
 ```
 
-En Windows seria de la manera següent:
+En Windows, les rutes s'escriuen d'una altra manera:
 ```powershell
 docker run -d -v C:\Users\Usuario\Downloads\tutorial-docker\app\etc:/etc/todos -p 3000:3000 -v C:\Users\Usuario\Downloads\tutorial-docker\app\src:/app/src tutorial
 ```
 
+Amb aquest exemple, qualsevol canvi que faces en la carpeta `src` del teu equip apareix també dins del contenidor. Segons l'aplicació, potser l'hages de reiniciar per a veure'l.
 
-Amb l'exemple de codi anterior, podem modificar el codi i, en tornar a llançar el contenidor, es mostrarà la nova versió de l'aplicació. Ni tan sols és necessari tornar a llançar el contenidor.
-
-Una vegada s'acaba de desenvolupar en un contenidor, sí que cal reconstruir la imatge per a guardar els canvis i donar consistència a tota l'aplicació. Quan es fa això, convé reconstruir l'aplicació canviant-ne l'etiqueta (*tag*) de la manera següent:
+Quan acabes els canvis, construïx la imatge una altra vegada perquè els incloga. Convé posar-li una etiqueta nova i no perdre la versió anterior:
 
 ```
 docker build -t <nom_imatge>:v2 .
@@ -152,7 +151,7 @@ docker build -t <nom_imatge>:v2 .
 
 ## Compartir imatges
 
-Quan es té una imatge creada i es vol compartir, cal pujar-la a un registre. De la mateixa manera que es comparteix el codi amb GitHub, les imatges de Docker se solen pujar a Docker Hub.
+Igual que el codi es compartix en GitHub, les imatges es compartixen en un **registre**. El més utilitzat és Docker Hub.
 
 ```
 # Per a iniciar sessió n'hi ha prou amb l'ordre
@@ -163,16 +162,16 @@ docker tag <id_imatge> <nom_usuari/nom_imatge:versio>
 docker push <etiqueta_imatge:versio>
 ```
 
-## Multicontenidors
+## Diversos contenidors
 
-Una bona pràctica és executar diferents contenidors, cadascun amb una finalitat específica. Per a això cal crear una xarxa de Docker que els interconnecte i els permeta tindre accés entre ells.
+El recomanable és que cada contenidor faça una sola cosa: un per a l'aplicació, un altre per a la base de dades, etc. Perquè es comuniquen, es crea una xarxa de Docker i s'hi connecten tots.
 
 ```
 # Creem una xarxa de Docker
 docker network create <nom_xarxa>
 ```
 
-Ara, en llançar contenidors, podrem indicar-los la xarxa en què volem que es despleguen i l'àlies que tindran en aquesta xarxa. Aquest àlies ens permet despreocupar-nos de la IP que agafen en la xarxa i tindre una referència directa al contenidor en qüestió.
+En arrancar un contenidor se li pot indicar la xarxa i un **àlies**, que és el nom amb què el trobaran els altres. Així no cal saber la seua adreça IP.
 
 ```
 docker run -d
@@ -203,7 +202,7 @@ docker run -dp 3000:3000
 
 ## Docker Compose
 
-Quan cal gestionar un gran volum d'ordres per a desplegar una sèrie de contenidors, el millor és utilitzar un fitxer de configuració anomenat docker-compose, que ens permet desplegar una sèrie de recursos dins d'una mateixa xarxa de Docker.
+Escriure ordres tan llargues cada vegada és incòmode i és fàcil equivocar-se. Amb **Docker Compose** es descriu tot en un fitxer anomenat `docker-compose.yml`. Els contenidors del mateix fitxer es connecten automàticament a la mateixa xarxa.
 
 ```
 # Versió de la sintaxi de docker-compose
@@ -234,7 +233,7 @@ services:
       MYSQL_DATABASE: todos
 ```
 
-Per a executar el fitxer docker-compose.yml una vegada el tenim preparat, cal utilitzar l'ordre següent:
+Amb el fitxer ja escrit, tot s'arranca amb una sola ordre:
 
 ```
 docker-compose up -d

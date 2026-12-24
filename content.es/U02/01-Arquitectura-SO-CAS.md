@@ -1,83 +1,77 @@
 ---
-title: "1. Arquitectura de Sistemas Operativos"
+title: "1. Arquitectura de los sistemas operativos"
 weight: 1
 ---
 
-## **1. Introducción**
-Los sistemas operativos (SO) son el **corazón** de cualquier dispositivo computacional, desde supercomputadoras hasta sistemas embebidos. Su diseño y arquitectura determinan la eficiencia, seguridad y funcionalidad del sistema en su conjunto. Esta documentación explora en profundidad los conceptos fundamentales, estructuras, componentes y tendencias modernas en la arquitectura de los SO.
+## 1. Introducción
 
----
+En la Unidad 1 viste el hardware. En este apartado verás el programa que lo pone a funcionar: el **sistema operativo** (SO). Está en los ordenadores, pero también en los móviles, los routers, los televisores o los coches. Verás qué hace, cómo ha evolucionado y de qué maneras se puede construir por dentro.
 
-## **2. Definición y Evolución de los Sistemas Operativos**
+Estas palabras aparecen en toda la unidad:
 
-### **2.1. ¿Qué es un Sistema Operativo?**
-Un **sistema operativo** es un **software de sistema** que actúa como **interfaz entre el hardware y las aplicaciones de usuario**, gestionando los recursos del sistema de manera eficiente, segura y transparente. Su objetivo principal es:
-- **Abstraer la complejidad del hardware** para que las aplicaciones puedan ejecutarse sin conocer detalles físicos.
-- **Gestionar recursos** (CPU, memoria, dispositivos de E/S) de forma óptima.
-- **Proporcionar un entorno de ejecución** estable y predecible para programas y usuarios.
+| Término | Qué significa |
+| --- | --- |
+| **Núcleo** (*kernel*) | La parte central del sistema operativo, la que controla el hardware. |
+| **Proceso** | Un programa que se está ejecutando. |
+| **Modo núcleo** y **modo usuario** | Dos formas de ejecutar código en la CPU. En modo núcleo se puede acceder a todo el hardware; en modo usuario, no. Las aplicaciones se ejecutan en modo usuario para que un fallo suyo no estropee el sistema. |
+| **Servicio** | Programa que funciona en segundo plano y ofrece algo a los demás (la red, el sonido, la impresión…). |
+| **Sistema embebido** | Ordenador integrado en otro aparato, como una lavadora, un router o un coche. |
 
----
+## 2. Definición y evolución de los sistemas operativos
 
-### **2.2. Evolución Histórica**
-La arquitectura de los SO ha evolucionado en respuesta a los avances tecnológicos y las necesidades de los usuarios. A continuación, se presenta una línea temporal con los hitos más relevantes:
+### 2.1. ¿Qué es un sistema operativo?
+Un **sistema operativo** es el conjunto de programas que hace de intermediario entre el hardware y las aplicaciones. Tiene tres tareas principales:
 
-| **Período**       | **Generación**       | **Características Principales**                                                                                     | **Ejemplos de SO**               |
-|-------------------|----------------------|---------------------------------------------------------------------------------------------------------------------|----------------------------------|
-| **1940-1950**     | Primera Generación   | Sin SO. Programación directa en lenguaje máquina. Uso exclusivo de tarjetas perforadas.                              | ENIAC, UNIVAC                    |
-| **1950-1960**     | Segunda Generación   | Primeros SO **monotarea** y **por lotes (batch)**. Uso de transistores.                                             | GM-NAA I/O, IBM SOS             |
-| **1960-1970**     | Tercera Generación   | **Multitarea** y **multiprogramación**. Introducción de circuitos integrados.                                        | IBM/360, Unix (1969)            |
-| **1970-1980**     | Cuarta Generación    | **Sistemas de tiempo compartido** y **redes**. SO más interactivos.                                                 | Unix (AT&T), CP/M, MS-DOS       |
-| **1980-1990**     | Quinta Generación    | **Interfaz gráfica (GUI)**. SO para PCs.                                                                           | Windows 3.1, Mac OS, AmigaOS    |
-| **1990-2000**     | Sexta Generación     | **Multimedia**, **redes avanzadas** y **soportes para 64 bits**.                                                   | Windows 95/NT, Linux, Solaris   |
-| **2000-2010**     | Séptima Generación   | **SO distribuidos**, **virtualización** y **móviles**.                                                             | Windows XP, macOS X, Android     |
-| **2010-Actualidad** | Octava Generación  | **Cloud computing**, **IoT**, **containers** y **seguridad avanzada**.                                              | Windows 10/11, iOS, Chrome OS   |
+- **Ocultar los detalles del hardware.** Cuando un programa guarda un archivo, solo pide «guarda estos datos». No necesita saber qué marca de disco hay ni cómo funciona por dentro.
+- **Repartir los recursos.** Decide qué programa usa la CPU en cada momento, cuánta memoria tiene cada uno y quién puede usar la impresora o la red.
+- **Ofrecer un entorno para trabajar.** Permite abrir programas, organizar archivos y tener varios usuarios sin que se molesten unos a otros.
 
----
-### **2.3. Clasificación de los Sistemas Operativos**
-Los SO pueden clasificarse según distintos criterios:
+### 2.2. Evolución histórica
 
-#### **Por su Estructura**
-1. **Monolíticos**: Todo el código del SO se ejecuta en un único espacio de memoria (ej. **MS-DOS**, **Unix temprano**).
-2. **Por Capas**: El SO se organiza en capas jerárquicas, cada una con funciones específicas (ej. **Windows NT**).
-3. **Microkernel**: Solo las funciones esenciales (gestión de procesos, memoria) se ejecutan en modo kernel; el resto en modo usuario (ej. **QNX**, **MINIX**).
-4. **Híbridos**: Combinan elementos de las arquitecturas anteriores (ej. **Windows 7/10**, **macOS**).
+Los sistemas operativos han cambiado a la vez que los ordenadores:
 
-#### **Por su Uso**
-| **Tipo**               | **Descripción**                                                                                     | **Ejemplos**                          |
-|------------------------|-----------------------------------------------------------------------------------------------------|---------------------------------------|
-| **SO de Propósito General** | Diseñados para una amplia variedad de aplicaciones (oficina, desarrollo, entretenimiento).        | Windows, macOS, Linux                 |
-| **SO en Tiempo Real (RTOS)** | Garantizan respuestas en plazos de tiempo estrictos. Usados en sistemas críticos.                | FreeRTOS, VxWorks, QNX                |
-| **SO Embebidos**       | Optimizados para dispositivos con recursos limitados (ej. electrodomésticos, routers).          | Embedded Linux, FreeRTOS             |
-| **SO Distribuidos**    | Gestionan recursos en múltiples máquinas interconectadas.                                         | Plan 9, Amoeba                       |
-| **SO de Red**          | Proporcionan servicios de red (ej. enrutamiento, firewall).                                       | Cisco IOS, Juniper JunOS              |
-| **SO para Móviles**    | Optimizados para dispositivos portátiles (bajo consumo, tactil).                                | Android, iOS                         |
+| Período | Qué cambió | Ejemplos |
+| --- | --- | --- |
+| 1940-1950 | No había sistema operativo. Los programas se escribían en código máquina y se introducían con cables o tarjetas perforadas. | ENIAC, UNIVAC |
+| 1950-1960 | Primeros sistemas operativos. Ejecutaban los trabajos **por lotes** (*batch*): uno detrás de otro, sin que nadie interviniera. | GM-NAA I/O |
+| 1960-1970 | **Multiprogramación**: varios programas en memoria a la vez. Mientras uno espera, otro aprovecha la CPU. | OS/360, Unix (1969) |
+| 1970-1980 | **Tiempo compartido**: muchos usuarios usan a la vez un mismo ordenador, cada uno desde su terminal. | Unix, CP/M |
+| 1980-1990 | Llegan los ordenadores personales y la **interfaz gráfica**. | MS-DOS, Mac OS, AmigaOS |
+| 1990-2000 | Conexión a Internet, multimedia y primeros sistemas de 64 bits. | Windows 95 y NT, Linux, Solaris |
+| 2000-2010 | Virtualización y teléfonos inteligentes. | Windows XP, Mac OS X, Android, iOS |
+| 2010-actualidad | Servicios en la nube, contenedores y objetos conectados a Internet (IoT). | Windows 10 y 11, ChromeOS |
 
-#### **Por su Interfaz**
-- **CLI (Command Line Interface)**: Interfaz basada en texto (ej. **MS-DOS**, **Linux Bash**).
-- **GUI (Graphical User Interface)**: Interfaz gráfica con ventanas, iconos y menús (ej. **Windows**, **macOS**).
-- **Híbrida**: Combina CLI y GUI (ej. **Linux con GNOME/KDE**).
+### 2.3. Clasificación de los sistemas operativos
+Los sistemas operativos se pueden clasificar de varias maneras.
 
+#### Por su estructura
 
----
-## **3. Arquitecturas de Sistemas Operativos**
+Según cómo esté organizado el núcleo, hay sistemas **monolíticos**, **por capas**, de **micronúcleo** e **híbridos**. Se explican en el apartado 3.
 
----
-### **3.1. Arquitectura Monolítica**
-#### **Definición**
-En una arquitectura **monolítica**, **todo el sistema operativo se ejecuta en un único espacio de dirección de memoria** (modo kernel). Todas las funciones (gestión de procesos, memoria, dispositivos) están integradas en un solo programa.
+#### Por su uso
 
----
-#### **Características**
-| **Aspecto**               | **Descripción**                                                                                     |
-|---------------------------|-----------------------------------------------------------------------------------------------------|
-| **Estructura**            | Código único y compacto.                                                                           |
-| **Rendimiento**           | Alto (sin overhead de comunicación entre módulos).                                                |
-| **Modularidad**           | Baja (cambios requieren recompilar todo el SO).                                                     |
-| **Seguridad**             | Baja (un error en un módulo puede colgar todo el sistema).                                         |
-| **Ejemplos**              | MS-DOS, Unix (versiones tempranas), Linux (en su núcleo).                                          |
+| Tipo | Para qué se usa | Ejemplos |
+| --- | --- | --- |
+| De propósito general | Todo tipo de tareas: oficina, programación, ocio | Windows, macOS, Linux |
+| De tiempo real (RTOS) | Aparatos que deben responder siempre dentro de un plazo fijo, como el *airbag* de un coche | FreeRTOS, VxWorks, QNX |
+| Embebidos | Aparatos con poca memoria y poca potencia, como electrodomésticos o routers | Linux embebido, FreeRTOS |
+| Distribuidos | Varios ordenadores que trabajan como si fueran uno solo | Plan 9, Amoeba |
+| De red | Equipos que gestionan una red, como routers y cortafuegos | Cisco IOS, Juniper Junos |
+| Para móviles | Teléfonos y tabletas: bajo consumo y pantalla táctil | Android, iOS |
 
----
-#### **Diagrama de Arquitectura Monolítica**
+#### Por su interfaz
+
+- **De texto** (CLI, *Command Line Interface*): se escriben órdenes. Ejemplo: MS-DOS.
+- **Gráfica** (GUI, *Graphical User Interface*): se usan ventanas, iconos y menús con el ratón o con el dedo.
+
+Los sistemas actuales tienen las dos. En Windows, por ejemplo, puedes trabajar desde el escritorio o desde PowerShell.
+
+## 3. Tipos de arquitectura
+
+### 3.1. Arquitectura monolítica
+Todo el sistema operativo es **un único programa grande** que se ejecuta en modo núcleo. La gestión de procesos, la memoria, los archivos y los controladores comparten el mismo espacio de memoria, así que pueden llamarse unos a otros directamente. Ejemplos: MS-DOS, los primeros Unix y Linux.
+
+#### Diagrama de la arquitectura monolítica
 ```mermaid
 graph TD
     A[Hardware] --> B[Kernel Monolítico]
@@ -93,31 +87,17 @@ graph TD
     G --> H
 ```
 
----
-#### **Ventajas y Desventajas**
-| **Ventajas**                          | **Desventajas**                          |
-|---------------------------------------|-----------------------------------------|
-| Alto rendimiento (sin overhead).      | Poco modular (difícil de mantener).     |
-| Simple de implementar.                | Poco seguro (fallos afectan a todo el SO). |
-| Comunicación rápida entre módulos.    | Difícil de escalar.                     |
+#### Ventajas y desventajas
 
----
-### **3.2. Arquitectura por Capas**
-#### **Definición**
-En una arquitectura **por capas**, el SO se divide en **capas jerárquicas**, donde cada capa proporciona servicios a la capa superior y utiliza los servicios de la capa inferior.
+| Ventajas | Desventajas |
+| --- | --- |
+| Es rápido: las partes se comunican directamente. | Un error en una parte puede bloquear todo el sistema. |
+| La idea es sencilla. | Con el tiempo crece mucho y cuesta mantenerlo. |
 
----
-#### **Características**
-| **Aspecto**               | **Descripción**                                                                                     |
-|---------------------------|-----------------------------------------------------------------------------------------------------|
-| **Estructura**            | Capas bien definidas (ej. hardware, kernel, servicios, aplicaciones).                             |
-| **Rendimiento**           | Medio (overhead por llamadas entre capas).                                                          |
-| **Modularidad**           | Alta (cada capa puede modificarse independientemente).                                            |
-| **Seguridad**             | Media (fallos en una capa pueden afectar a capas superiores).                                     |
-| **Ejemplos**              | Windows NT, THE OS.                                                                                 |
+### 3.2. Arquitectura por capas
+El sistema operativo se divide en **capas**, colocadas una encima de otra. Cada capa usa los servicios de la que tiene debajo y ofrece servicios a la que tiene encima. La más baja habla con el hardware y la más alta, con las aplicaciones. Ejemplos: THE (el primero que usó este diseño) y, en parte, Windows NT.
 
----
-#### **Diagrama de Arquitectura por Capas**
+#### Diagrama de la arquitectura por capas
 ```mermaid
 graph TD
     A[Capa 0: Hardware] --> B[Capa 1: Kernel]
@@ -128,31 +108,17 @@ graph TD
     F --> G[Aplicaciones]
 ```
 
----
-#### **Ventajas y Desventajas**
-| **Ventajas**                          | **Desventajas**                          |
-|---------------------------------------|-----------------------------------------|
-| Alta modularidad.                     | Overhead en llamadas entre capas.       |
-| Fácil de mantener y actualizar.       | Menor rendimiento que monolítico.      |
-| Mejor seguridad que monolítico.      | Complejidad en el diseño.              |
+#### Ventajas y desventajas
 
----
-### **3.3. Arquitectura Microkernel**
-#### **Definición**
-En una arquitectura **microkernel**, **solo las funciones esenciales del SO se ejecutan en modo kernel** (ej. gestión de procesos, memoria, comunicación entre procesos). El resto de servicios (ej. sistema de archivos, controladores de dispositivos) se ejecutan en **modo usuario** como procesos independientes.
+| Ventajas | Desventajas |
+| --- | --- |
+| Se puede cambiar una capa sin tocar las demás. | Es más lento: cada petición tiene que atravesar varias capas. |
+| Es más fácil encontrar un error, porque se revisa capa por capa. | No siempre está claro en qué capa debe ir cada función. |
 
----
-#### **Características**
-| **Aspecto**               | **Descripción**                                                                                     |
-|---------------------------|-----------------------------------------------------------------------------------------------------|
-| **Estructura**            | Kernel mínimo + servicios en modo usuario.                                                         |
-| **Rendimiento**           | Medio-bajo (overhead en comunicación entre procesos).                                              |
-| **Modularidad**           | Muy alta (servicios pueden añadirse o eliminarse dinámicamente).                                  |
-| **Seguridad**             | Alta (fallos en servicios no afectan al kernel).                                                   |
-| **Ejemplos**              | QNX, MINIX, L4, macOS (en parte).                                                                  |
+### 3.3. Micronúcleo (*microkernel*)
+En modo núcleo solo se ejecuta **lo imprescindible**: la gestión básica de procesos y memoria y los mensajes entre procesos. El resto (el sistema de archivos, los controladores, la red…) son procesos normales en modo usuario. Si uno falla, se reinicia y el sistema sigue funcionando. Ejemplos: QNX, MINIX 3 y L4.
 
----
-#### **Diagrama de Arquitectura Microkernel**
+#### Diagrama de la arquitectura de micronúcleo
 ```mermaid
 graph TD
     A[Hardware] --> B[Microkernel]
@@ -170,39 +136,18 @@ graph TD
     F --> H
 ```
 
----
-#### **Ventajas y Desventajas**
-| **Ventajas**                          | **Desventajas**                          |
-|---------------------------------------|-----------------------------------------|
-| Alta modularidad y extensibilidad.    | Overhead en comunicación entre procesos.|
-| Alta seguridad y estabilidad.        | Menor rendimiento que monolítico.      |
-| Fácil de portar a nuevas plataformas. | Complejidad en el diseño.              |
+#### Ventajas y desventajas
 
----
-#### **Ejemplo: QNX**
-- **Microkernel**: **Proton** (gestión de procesos, IPC, interrupciones).
-- **Servicios en Modo Usuario**:
-  - **Gestor de procesos**: `proc`.
-  - **Gestor de archivos**: `fs`.
-  - **Controladores de dispositivos**: `devc-*`.
+| Ventajas | Desventajas |
+| --- | --- |
+| Es muy estable: el fallo de un servicio no detiene el sistema. | Es más lento, porque los servicios se comunican con mensajes en lugar de llamarse directamente. |
+| Es fácil añadir o quitar servicios. | Es más difícil de diseñar. |
 
----
-### **3.4. Arquitectura Híbrida**
-#### **Definición**
-Una arquitectura **híbrida** combina elementos de las arquitecturas **monolítica**, **por capas** y **microkernel**. Por ejemplo, puede tener un kernel monolítico con algunos servicios en modo usuario.
+### 3.4. Arquitectura híbrida
 
----
-#### **Características**
-| **Aspecto**               | **Descripción**                                                                                     |
-|---------------------------|-----------------------------------------------------------------------------------------------------|
-| **Estructura**            | Kernel con algunos servicios integrados y otros en modo usuario.                                  |
-| **Rendimiento**           | Alto (similar a monolítico para servicios integrados).                                            |
-| **Modularidad**           | Media-Alta (depende de qué servicios están en modo usuario).                                       |
-| **Seguridad**             | Media-Alta (fallos en servicios en modo usuario no afectan al kernel).                            |
-| **Ejemplos**              | Windows (a partir de NT), macOS, Linux (con módulos cargables).                                     |
+Mezcla las anteriores: mantiene en el núcleo las partes que tienen que ser rápidas y saca otras a modo usuario. Es la que usan Windows (desde Windows NT) y macOS.
 
----
-#### **Diagrama de Arquitectura Híbrida (Windows NT)**
+#### Diagrama de la arquitectura híbrida (Windows NT)
 ```mermaid
 graph TD
     A[Hardware] --> B[Kernel Híbrido]
@@ -222,27 +167,23 @@ graph TD
     J --> K
 ```
 
----
-#### **Ventajas y Desventajas**
-| **Ventajas**                          | **Desventajas**                          |
-|---------------------------------------|-----------------------------------------|
-| Alto rendimiento.                     | Complejidad en el diseño.              |
-| Buen equilibrio entre modularidad y eficiencia. | Menos modular que microkernel puro. |
-| Compatibilidad con múltiples APIs.   | Riesgo de fallos en el kernel.          |
+#### Ventajas y desventajas
 
----
-## **4. Ejemplos Prácticos de Arquitecturas**
+| Ventajas | Desventajas |
+| --- | --- |
+| Combina buen rendimiento y cierta separación entre las partes. | Es compleja de diseñar. |
+| Puede ejecutar programas pensados para sistemas distintos. | Buena parte del código sigue en el núcleo, así que un error ahí afecta a todo. |
 
-### **4.1. Linux (Arquitectura Híbrida/Monolítica)**
-- **Kernel**: Monolítico con módulos cargables (`.ko`).
-- **Modo de Operación**:
-  - **Modo Kernel**: Ejecuta el kernel y controladores.
-  - **Modo Usuario**: Ejecuta aplicaciones y servicios.
-- **Sistema de Archivos**: Soporte para ext4, XFS, Btrfs, etc.
-- **Interfaz**: CLI (Bash) y GUI (GNOME, KDE).
+## 4. Ejemplos de sistemas operativos
 
----
-#### **Estructura del Kernel de Linux**
+### 4.1. Linux
+
+El núcleo de Linux es **monolítico**, pero admite **módulos**: trozos del núcleo (archivos `.ko`), como los controladores, que se cargan y se descargan sin reiniciar el equipo.
+
+- **Sistemas de archivos**: ext4, XFS y Btrfs, entre otros.
+- **Interfaz**: terminal (Bash) y escritorios gráficos (GNOME, KDE).
+
+#### Estructura del núcleo de Linux
 ```mermaid
 graph TD
     A[Hardware] --> B[Kernel de Linux]
@@ -259,24 +200,20 @@ graph TD
     H --> I[Aplicaciones]
 ```
 
----
-#### **Ventajas de Linux**
-- **Open Source**: Código abierto y personalizable.
-- **Portabilidad**: Funciona en múltiples arquitecturas (x86, ARM, etc.).
-- **Estabilidad**: Kernel robusto y bien probado.
-- **Comunidad**: Gran soporte de la comunidad y empresas (Red Hat, Canonical).
+#### Por qué se usa tanto
 
----
-### **4.2. Windows (Arquitectura Híbrida)**
-- **Kernel**: Híbrido (modo kernel + modo usuario).
-- **Modo de Operación**:
-  - **Modo Kernel**: Ejecuta el **Executive** (gestión de procesos, memoria, E/S).
-  - **Modo Usuario**: Ejecuta el **Subsistema Win32**, aplicaciones y servicios.
-- **Sistema de Archivos**: NTFS, FAT32, ReFS.
-- **Interfaz**: GUI (Explorador de Windows) y CLI (PowerShell, cmd.exe).
+- El código es **abierto**: cualquiera puede verlo y modificarlo.
+- Funciona en equipos muy distintos, desde un router hasta un supercomputador.
+- Lo mantienen una gran comunidad y empresas como Red Hat o Canonical.
 
----
-#### **Estructura de Windows NT**
+### 4.2. Windows
+
+Su núcleo es **híbrido**. En modo núcleo se ejecuta el **Executive**, el conjunto de componentes que gestiona los procesos, la memoria y los dispositivos. Las aplicaciones y muchos servicios se ejecutan en modo usuario.
+
+- **Sistemas de archivos**: NTFS, ReFS y FAT32.
+- **Interfaz**: escritorio y, para escribir órdenes, PowerShell y CMD.
+
+#### Estructura de Windows NT
 ```mermaid
 graph TD
     A[Hardware] --> B[Kernel de Windows]
@@ -298,24 +235,19 @@ graph TD
     K --> L
 ```
 
----
-#### **Ventajas de Windows**
-- **Compatibilidad**: Soporte para una amplia gama de hardware y software.
-- **Interfaz Gráfica**: GUI intuitiva y fácil de usar.
-- **Integración**: Buena integración con otros productos de Microsoft (Office, Azure).
-- **Soporte**: Amplio soporte técnico y documentación.
+#### Por qué se usa tanto
 
----
-### **4.3. macOS (Arquitectura Híbrida/Microkernel)**
-- **Kernel**: **XNU** (híbrido: Mach microkernel + BSD + IOKit).
-- **Modo de Operación**:
-  - **Modo Kernel**: Ejecuta Mach y el kernel BSD.
-  - **Modo Usuario**: Ejecuta aplicaciones y servicios (ej. Finder, Safari).
-- **Sistema de Archivos**: APFS (Apple File System).
-- **Interfaz**: GUI (Aqua) y CLI (Terminal).
+- Es compatible con casi todo el hardware y con muchísimos programas y juegos.
+- Se integra bien con otros productos de Microsoft, como Office, Azure o Active Directory.
 
----
-#### **Estructura de XNU (macOS)**
+### 4.3. macOS
+
+Su núcleo se llama **XNU** y es **híbrido**: combina el micronúcleo **Mach** con partes de **BSD**, un sistema de la familia Unix.
+
+- **Sistema de archivos**: APFS.
+- **Interfaz**: escritorio (Aqua) y terminal (Zsh).
+
+#### Estructura de XNU (macOS)
 ```mermaid
 graph TD
     A[Hardware] --> B[XNU Kernel]
@@ -338,24 +270,16 @@ graph TD
     L --> M
 ```
 
----
-#### **Ventajas de macOS**
-- **Diseño Integrado**: Optimizado para hardware de Apple.
-- **Seguridad**: Sandboxing, Gatekeeper, FileVault (cifrado de disco).
-- **Ecosistema**: Integración con iOS, iPadOS y otros dispositivos Apple.
-- **Rendimiento**: Optimizado para SSDs y chips Apple Silicon (M1, M2).
+#### Características
 
----
-### **4.4. QNX (Arquitectura Microkernel)**
-- **Kernel**: **Microkernel Proton** (gestión de procesos, memoria, IPC).
-- **Modo de Operación**:
-  - **Modo Kernel**: Solo el microkernel.
-  - **Modo Usuario**: Todos los servicios (ej. sistema de archivos, red) se ejecutan como procesos.
-- **Sistema de Archivos**: Soporte para múltiples sistemas de archivos (ext2, NTFS, etc.).
-- **Interfaz**: CLI (QNX Shell) y GUI (Photon).
+- Apple fabrica el hardware y el sistema operativo, así que puede ajustar uno al otro. A cambio, solo funciona en ordenadores de Apple.
+- Incluye varias medidas de seguridad: ejecuta las aplicaciones aisladas unas de otras (*sandbox*), comprueba su origen antes de abrirlas (Gatekeeper) y permite cifrar el disco (FileVault).
 
----
-#### **Estructura de QNX**
+### 4.4. QNX
+
+Es un sistema operativo de tiempo real con **micronúcleo**. En modo núcleo solo está el micronúcleo; el sistema de archivos, la red y los controladores son procesos en modo usuario.
+
+#### Estructura de QNX
 ```mermaid
 graph TD
     A[Hardware] --> B[Microkernel Proton]
@@ -376,65 +300,40 @@ graph TD
     G --> I
 ```
 
----
-#### **Ventajas de QNX**
-- **Microkernel Puro**: Alta modularidad y seguridad.
-- **Tiempo Real**: Ideal para sistemas embebidos y críticos (ej. automoción, medicina).
-- **Escalabilidad**: Funciona en sistemas desde microcontroladores hasta servidores.
-- **Fiabilidad**: Usado en sistemas donde el fallo no es una opción (ej. coches autónomos).
+#### Dónde se usa
 
----
-## **5. Tendencias Modernas en Arquitecturas de SO**
+En aparatos en los que un fallo puede ser peligroso, como coches o equipos médicos.
 
-### **5.1. Virtualización**
-La **virtualización de sistemas operativos** es una tecnología que permite ejecutar varios sistemas operativos de forma independiente en un mismo equipo físico. Cada sistema funciona dentro de una **máquina virtual**, administrada por un software llamado **hipervisor**, que distribuye los recursos del hardware, como memoria, procesador y almacenamiento.
+## 5. Los sistemas operativos hoy
 
-Sus principales ventajas son el mejor aprovechamiento de recursos, el aislamiento entre sistemas, la reducción de costos y la facilidad para probar o administrar diferentes entornos.
+### 5.1. Virtualización
+La **virtualización** permite ejecutar varios sistemas operativos a la vez en un mismo ordenador. Cada uno funciona dentro de una **máquina virtual**, y un programa llamado **hipervisor** les reparte la memoria, el procesador y el disco.
 
-Los hipervisores son programas que permiten crear y administrar máquinas virtuales. Existen dos tipos principales:
+Así se aprovecha mejor el hardware y se pueden probar sistemas sin tocar el equipo real. Lo estudiarás en el apartado 7.
 
-#### Hipervisor de tipo 1
+Hay dos tipos de hipervisor:
 
-Se instala directamente sobre el hardware físico, sin necesitar un sistema operativo anfitrión. Por eso también se llama **bare-metal**.
+| | Tipo 1 (*bare-metal*) | Tipo 2 (*hosted*) |
+| --- | --- | --- |
+| Dónde se instala | Directamente sobre el hardware | Como un programa más, dentro de un sistema operativo |
+| Rendimiento | Mayor | Algo menor |
+| Dónde se usa | Servidores y centros de datos | Ordenadores personales, para aprender y hacer pruebas |
+| Ejemplos | VMware ESXi, Microsoft Hyper-V, Proxmox VE | VirtualBox, VMware Workstation, Parallels Desktop |
 
-- Ofrece mayor rendimiento y seguridad.
-- Se utiliza principalmente en servidores y centros de datos.
-- Ejemplos: **VMware ESXi, Microsoft Hyper-V y Proxmox**.
+#### Herramientas de virtualización
 
-#### Hipervisor de tipo 2
+| Herramienta | Qué es | Funciona en |
+| --- | --- | --- |
+| **VirtualBox** | Hipervisor de tipo 2, gratuito. Es el que usaremos. | Linux, macOS, Windows |
+| **VMware** | Familia de productos comerciales de virtualización. | Linux, macOS, Windows |
+| **KVM** | Módulo que convierte el núcleo de Linux en hipervisor. | Linux |
+| **QEMU** | Emulador: imita por software un ordenador completo, incluso con otro tipo de procesador. | Linux, macOS, Windows |
 
-Se instala como una aplicación dentro de un sistema operativo existente, que actúa como anfitrión.
+### 5.2. Contenedores
 
-- Es más sencillo de instalar y utilizar.
-- Resulta adecuado para computadoras personales, pruebas y aprendizaje.
-- Puede tener un rendimiento ligeramente menor que el tipo 1.
-- Ejemplos: **VirtualBox, VMware Workstation y Parallels Desktop**.
+Un **contenedor** es un paquete con una aplicación y todo lo que necesita para funcionar (bibliotecas, configuración…). Se ejecuta aislado del resto, pero **comparte el núcleo** con el sistema operativo del equipo. Por eso ocupa menos y arranca antes que una máquina virtual. Los más conocidos son **Docker**, **Podman** y **LXC**. Los estudiarás en los apartados 8 a 10.
 
-En resumen: el **tipo 1** es más eficiente y se usa en entornos profesionales; el **tipo 2** es más práctico para usuarios y desarrolladores.
-
-#### Herramientas de Virtualización
-
-| **Herramienta**               | **Descripción**                                                                                     | **SO Compatible**               |
-|-------------------------------|-----------------------------------------------------------------------------------------------------|---------------------------------|
-| **QEMU**                      | Emulador de hardware de código abierto.                                                           | Linux, macOS, Windows           |
-| **VirtualBox**                | Software de virtualización para ejecutar múltiples SO en una sola máquina.                        | Linux, macOS, Windows           |
-| **VMware**                    | Plataforma de virtualización comercial.                                                           | Linux, macOS, Windows           |
-| **KVM (Kernel-based Virtual Machine)** | Módulo del kernel de Linux para virtualización.                                              | Linux                           |
-| **Docker**                    | Plataforma para desarrollar, enviar y ejecutar aplicaciones en containers.                      | Linux, macOS, Windows           |
-
-
-
-### **5.2. Containers y Virtualización**
-#### **Containers**
-- **Definición**: Tecnología de **virtualización a nivel de SO** que permite ejecutar aplicaciones en entornos aislados (**containers**).
-- **Ventajas**:
-  - **Aislamiento**: Cada container tiene su propio espacio de usuario, librerías y configuraciones.
-  - **Portabilidad**: Los containers pueden moverse entre sistemas sin cambios.
-  - **Eficiencia**: Comparten el mismo kernel del SO, por lo que son más ligeros que las máquinas virtuales.
-- **Ejemplos**: Docker, LXC (Linux Containers), Podman.
-
----
-#### **Diferencia entre Containers y Máquinas Virtuales (VMs)**
+#### Diferencias entre contenedores y máquinas virtuales
 ```mermaid
 graph TD
     A[Hardware] --> B[Host OS]
@@ -446,77 +345,40 @@ graph TD
     F --> H[Container 2: Aplicación + Librerías]
 ```
 
-| **Aspecto**               | **Containers**                          | **Máquinas Virtuales**               |
-|---------------------------|-----------------------------------------|-------------------------------------|
-| **Nivel de Virtualización** | SO (comparten kernel).               | Hardware (requieren Guest OS).      |
-| **Rendimiento**           | Alto (sin overhead de Guest OS).       | Medio (overhead del Hypervisor).    |
-| **Aislamiento**           | Medio (comparten kernel).              | Alto (aislamiento completo).         |
-| **Portabilidad**          | Alta (mismo SO host).                  | Media (depende del Hypervisor).     |
-| **Uso de Recursos**       | Bajo (comparten recursos del host).    | Alto (requieren recursos dedicados).|
-| **Ejemplos**              | Docker, LXC.                           | VMware, VirtualBox, KVM.             |
+| | Contenedores | Máquinas virtuales |
+| --- | --- | --- |
+| Sistema operativo | Comparten el núcleo del equipo | Cada una tiene el suyo completo |
+| Rendimiento | Casi igual que sin contenedor | Algo menor, porque hay un sistema operativo más |
+| Aislamiento | Menor: todos dependen del mismo núcleo | Mayor |
+| Memoria y disco | Poco | Mucho |
+| Ejemplos | Docker, Podman, LXC | VirtualBox, VMware, KVM |
 
----
-### **5.3. Sistemas Operativos para la Nube**
-Los SO modernos están optimizados para entornos de **cloud computing**, donde la escalabilidad, la virtualización y la gestión de recursos distribuidos son clave. Ejemplos:
-- **AWS Amazon Linux**: Optimizado para Amazon Web Services (AWS).
-- **Google Container OS**: Diseñado para ejecutar containers en Google Cloud.
-- **Azure Linux**: Versión de Linux optimizada para Microsoft Azure.
+### 5.3. La nube
 
----
-#### **Características de los SO en la Nube**
-| **Característica**               | **Descripción**                                                                                     |
-|----------------------------------|-----------------------------------------------------------------------------------------------------|
-| **Escalabilidad Automática**     | Capacidad de ajustar recursos (CPU, memoria) según la demanda.                                      |
-| **Alta Disponibilidad**          | Diseñados para minimizar el tiempo de inactividad (ej. balanceo de carga).                         |
-| **Seguridad Avanzada**          | Incluyen mecanismos de cifrado, autenticación y control de acceso granular.                         |
-| **Soporte para Containers**      | Integración nativa con Docker, Kubernetes, etc.                                                    |
-| **Gestión de Recursos Distribuidos** | Capacidad de gestionar recursos en múltiples nodos (ej. clústeres de Kubernetes).              |
+La **nube** (*cloud computing*) consiste en alquilar servidores por Internet en lugar de comprarlos. Los proveedores tienen sus propias versiones de Linux, preparadas para sus servidores:
 
----
-### **5.4. Sistemas Operativos para IoT**
-Los dispositivos **IoT (Internet of Things)** requieren SO ligeros, eficientes y seguros. Ejemplos:
-- **FreeRTOS**: SO en tiempo real para microcontroladores.
-- **Zephyr**: SO modular y escalable para IoT.
-- **Raspberry Pi OS**: Basado en Linux, optimizado para la Raspberry Pi.
+- **Amazon Linux**, en Amazon Web Services (AWS).
+- **Container-Optimized OS**, en Google Cloud. Solo sirve para ejecutar contenedores.
+- **Azure Linux**, en Microsoft Azure.
 
----
-#### **Requisitos de los SO para IoT**
-| **Requisito**               | **Descripción**                                                                                     |
-|-----------------------------|-----------------------------------------------------------------------------------------------------|
-| **Bajo Consumo**            | Optimizados para funcionar con baterías o energía limitada.                                       |
-| **Poco Espacio**            | Tamaño reducido para caber en dispositivos con memoria limitada (ej. 16 KB - 1 MB).              |
-| **Tiempo Real**             | Capacidad de responder a eventos en plazos estrictos (ej. sensores, actuadores).                     |
-| **Seguridad**              | Protección contra ataques (ej. cifrado, autenticación ligera).                                     |
-| **Conectividad**            | Soporte para protocolos de red (ej. MQTT, CoAP, Bluetooth, LoRaWAN).                                |
+Suelen llevar pocos programas instalados. Así arrancan antes y hay menos cosas que actualizar o que un atacante pueda aprovechar.
 
----
-### **5.5. Sistemas Operativos para Edge Computing**
-El **edge computing** lleva el procesamiento de datos cerca de la fuente de generación (ej. dispositivos IoT, sensores). Los SO para edge computing deben ser:
-- **Ligeros**: Para ejecutarse en dispositivos con recursos limitados.
-- **Eficientes**: Capaces de procesar datos en tiempo real.
-- **Seguros**: Protegidos contra ciberataques.
+### 5.4. Internet de las cosas (IoT)
 
----
-#### **Ejemplos de SO para Edge Computing**
-| **SO**               | **Descripción**                                                                                     | **Casos de Uso**                          |
-|---------------------|-----------------------------------------------------------------------------------------------------|------------------------------------------|
-| **KubeEdge**        | Extensión de Kubernetes para edge computing.                                                        | Orquestación de containers en el edge.   |
-| **Akraino**         | Plataforma de código abierto para edge computing.                                                 | Redes 5G, IoT industrial.                |
-| **Azure IoT Edge**  | SO de Microsoft para ejecutar contenedores y funciones en dispositivos edge.                    | Análisis de datos en tiempo real.        |
+Se llama **Internet de las cosas** (*Internet of Things*, IoT) a los objetos conectados a la red: sensores, bombillas, relojes… Muchos funcionan con batería y tienen muy poca memoria, así que necesitan sistemas operativos pequeños:
 
----
-### **5.6. Sistemas Operativos en Tiempo Real (RTOS)**
-Los **RTOS (Real-Time Operating Systems)** están diseñados para sistemas donde el tiempo de respuesta es crítico. Ejemplos:
-- **FreeRTOS**: SO en tiempo real para microcontroladores.
-- **VxWorks**: SO para sistemas embebidos en aerospace, defensa y automoción.
-- **QNX**: SO microkernel para sistemas en tiempo real.
+- **FreeRTOS**: para microcontroladores (chips muy sencillos con procesador y memoria en una sola pieza).
+- **Zephyr**: también para microcontroladores, con muchos protocolos de red incluidos.
+- **Raspberry Pi OS**: una versión de Linux para la Raspberry Pi, que es un ordenador completo de pequeño tamaño.
 
----
-#### **Características de los RTOS**
-| **Característica**               | **Descripción**                                                                                     |
-|----------------------------------|-----------------------------------------------------------------------------------------------------|
-| **Determinismo**                | Capacidad de garantizar que una operación se complete en un tiempo máximo conocido.                 |
-| **Prioridades**                  | Los procesos se ejecutan según prioridades estrictas.                                               |
-| **Latencia Baja**                | Tiempo mínimo entre la solicitud de una operación y su finalización.                               |
-| **Soporte para Interrupciones**  | Manejo eficiente de interrupciones para responder rápidamente a eventos externos.                    |
-| **Escalabilidad**                | Capacidad de funcionar en sistemas desde microcontroladores hasta servidores.                      |
+### 5.5. *Edge computing*
+
+El ***edge computing*** (computación en el borde) consiste en procesar los datos cerca de donde se generan en lugar de enviarlos a la nube. Por ejemplo, una cámara de tráfico puede contar los coches ella misma y mandar solo el resultado: la respuesta es más rápida y se usa menos red.
+
+Para gestionar muchos de estos equipos a la vez hay plataformas como **KubeEdge** o **Azure IoT Edge**, que se instalan sobre un sistema operativo como Linux.
+
+### 5.6. Sistemas de tiempo real (RTOS)
+
+Un **sistema operativo de tiempo real** (*Real-Time Operating System*, RTOS) garantiza que una tarea termina dentro de un plazo conocido. Que sea rápido no basta: tiene que cumplir el plazo **siempre**. El *airbag* de un coche, por ejemplo, debe abrirse en milisegundos en todos los accidentes.
+
+Para conseguirlo, cada proceso tiene una **prioridad**, y uno urgente interrumpe siempre a los menos urgentes. Ejemplos: FreeRTOS, VxWorks (aviones, sondas espaciales) y QNX (coches).

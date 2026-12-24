@@ -7,7 +7,7 @@ bookCollapseSection: true
 
 # Unidad 2. Instalación de sistemas operativos
 
-El **sistema operativo** es el programa que hace de intermediario entre el hardware que estudiaste en la Unidad 1 y las aplicaciones que vais a desarrollar. Cuando vuestro programa abre un fichero, reserva memoria o se conecta a la red, en realidad se lo está pidiendo al sistema operativo. Por eso, entender cómo funciona y saber instalarlo y configurarlo es la base de todo lo que haréis en el resto del módulo.
+El **sistema operativo** es el programa que hace de intermediario entre el hardware que estudiaste en la Unidad 1 y las aplicaciones que vais a desarrollar. Cuando vuestro programa abre un fichero, reserva memoria o se conecta a la red, se lo pide al sistema operativo. Por eso, entender cómo funciona y saber instalarlo y configurarlo es la base de todo lo que haréis en el resto del módulo.
 
 Esta unidad tiene tres partes:
 
@@ -38,7 +38,7 @@ Esta unidad trabaja el **RA2** del módulo *Sistemas Informáticos* (0483): **in
 | Apartado | Qué aprenderás |
 | --- | --- |
 | [1. Arquitectura de sistemas operativos]({{< relref "/U02/01-Arquitectura-SO-CAS.md" >}}) | Qué es un sistema operativo, cómo ha evolucionado y qué tipos de arquitectura existen (monolítica, micronúcleo, híbrida…). |
-| [2. Elementos de un sistema operativo]({{< relref "/U02/02-Elementos-SO-CAS.md" >}}) | Funciones principales, modos de operación del procesador y componentes clave: gestión de procesos, memoria, ficheros y dispositivos. |
+| [2. Elementos de un sistema operativo]({{< relref "/U02/02-Elementos-SO-CAS.md" >}}) | Funciones principales, modos de operación del procesador y componentes: núcleo, shell, sistema de archivos y controladores. |
 | [3. Licencias de los sistemas operativos]({{< relref "/U02/03-Licencias-SO-CAS.md" >}}) | Software libre y propietario, tipos de licencia y criterios para comparar sistemas operativos. |
 
 **Bloque B: preparar e instalar el sistema**
@@ -54,7 +54,7 @@ Esta unidad trabaja el **RA2** del módulo *Sistemas Informáticos* (0483): **in
 | Apartado | Qué aprenderás |
 | --- | --- |
 | [7. Sistemas de virtualización]({{< relref "/U02/07-Sistemas-Virtualizacion-CAS.md" >}}) | Concepto de virtualización, tipos de hipervisor, Oracle VirtualBox y sus modos de red. |
-| [8. Contenedores]({{< relref "/U02/08-Contenedores-CAS.md" >}}) | Qué es Docker, diferencias con las máquinas virtuales y conceptos clave: imágenes, contenedores, volúmenes y redes. |
+| [8. Contenedores]({{< relref "/U02/08-Contenedores-CAS.md" >}}) | Qué es Docker, diferencias con las máquinas virtuales y conceptos básicos: imágenes, contenedores, volúmenes y redes. |
 | [9. Tutorial de Docker]({{< relref "/U02/09-Tutorial-Docker-CAS.md" >}}) | Órdenes básicas para descargar imágenes y gestionar contenedores. |
 | [10. Buenas prácticas con Docker]({{< relref "/U02/10-Buenas-Practicas-Docker-CAS.md" >}}) | Construir imágenes propias, publicarlas en un repositorio y compilaciones en varias etapas (*multi-stage builds*). |
 | [11. WSL]({{< relref "/U02/10-WSL-CAS.md" >}}) | El subsistema de Windows para Linux: versiones, requisitos, instalación y órdenes principales. |

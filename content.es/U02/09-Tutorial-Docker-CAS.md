@@ -1,28 +1,28 @@
 ---
-title: 9. Tutorial Docker
+title: "9. Tutorial de Docker"
 weight: 9
 ---
 
-## ¿Qué es Docker?
+## Antes de empezar
 
-Docker se diferencia de las maquinas virtuales en que no reserva recursos del ordenador host, sino que hace uso del kernel y de los recursos que necesita en ese momento, por tanto nos permitirá levantar muchos mas contenedores en un mismo ordenador con menos recursos, ya que estos se irán liberando y ocupando, según demanda.
+A diferencia de una máquina virtual, un contenedor no reserva memoria ni procesador al arrancar: usa el núcleo del equipo y solo los recursos que necesita en cada momento. Por eso en un mismo ordenador caben muchos más contenedores que máquinas virtuales.
 
-### Docker File
+### El Dockerfile
 
-El docker file es un archivo que contiene toda la información de la imagen de docker. La imagen de docker contiene tanto las librerías, como el sistema operativo, así como el código de nuestra aplicación. Cuando nosotros queremos aplicar todo eso lo que hacemos es “correr“ esa imagen de docker.
+El **Dockerfile** es un archivo de texto con las instrucciones para crear una **imagen**. La imagen contiene lo necesario para que funcione nuestra aplicación: los archivos básicos del sistema, las bibliotecas y el código.
 
-El docker file tiene una serie de datos que indican como crear una imagen, lo ejecutamos y este nos genera una imagen para desplegar.
+Con el Dockerfile se construye la imagen, y con la imagen se arranca el contenedor: Dockerfile → imagen → contenedor.
 
-## Comandos de Docker
+## Órdenes de Docker
 
-Para correr una imagen usamos
+Para arrancar un contenedor a partir de una imagen se usa `docker run`:
 
 ```bash
 docker run <nombre imagen>
 docker run postgres
 ```
 
-Para saber el nombre de las imágenes podemos consultar:
+Los nombres de las imágenes se pueden consultar en Docker Hub:
 
 [https://hub.docker.com/](https://hub.docker.com/)
 
@@ -30,51 +30,51 @@ Para saber el nombre de las imágenes podemos consultar:
 docker run <imagen>
 ```
 
-Descarga simplemente la imagen de docker
+Si la imagen no está en el equipo, `docker run` la descarga primero.
 
-A veces algunas imágenes nos van a pedir variables de entorno para que puedan ejecutarse, en este caso Postgres nos pide la contraseña de la base de datos. Se la damos:
+Algunas imágenes necesitan **variables de entorno**, es decir, valores de configuración que se les pasan al arrancar. La de PostgreSQL, por ejemplo, exige la contraseña de la base de datos:
 
 ```bash
 docker run -e POSTGRES_PASSWORD=password postgres
 ```
 
-### Otros comandos
+### Otras órdenes
 
 ```bash
-# descarga y corre una imagen de docker
+# Descarga y ejecuta una imagen de Docker
 docker run 
-# descarga solo la imagen de docker
+# Descarga solo la imagen de Docker
 docker pull
-# listar todas las imagenes descargadas en la máquina
+# Muestra todas las imágenes descargadas en la máquina
 docker images
 # mostrar los contenedores corriendo o el listado de los antiguos
 docker ps
 docker ps -a
-# Lanzar una imagen parada de docker
+# Arranca un contenedor parado
 docker start <docker_id>
 # Ver los logs de un contenedor
 docker logs <docker_id>
-# Para ver los logs como se actualizan
+# Ver los logs en tiempo real
 docker logs -f <docker_id>
-# Ejecutar un comando dentro de un docker que esta corriendo
+# Ejecuta una orden dentro de un contenedor que está en marcha
 docker exec <docker_id>
-## Ejemplo: Generamos una sesion interactiva junto con una terminal y lanzamos una shell sh
+## Ejemplo: abrimos una sesión interactiva con terminal y lanzamos la shell sh
 docker exec -it <docker_id> sh
 # Detener un contenedor
 docker stop <docker_id>
-# Correr un contenedor en background
+# Ejecuta un contenedor en segundo plano
 docker run -d <imagen>
 ```
 
-## Ejemplo Docker File
+## Ejemplo de Dockerfile
 
-Vamos a descargar un codigo de ejemplo de una APP en NodeJS
+Vamos a crear la imagen de una aplicación de ejemplo hecha con Node.js. Primero, descarga el código:
 
 [https://github.com/pablokbs/peladonerd/tree/master/docker/12/app](https://github.com/pablokbs/peladonerd/tree/master/docker/12/app)
 
-Creamos una archivo llamado Dockerfile
+Dentro de la carpeta del código, crea un archivo llamado `Dockerfile` (sin extensión).
 
-Para crear una imagen docker, siempre se va a necesitar usar un FROM, es decir una imagen padre que nos permita generar la nuestra
+Todos los Dockerfile empiezan con `FROM`, que indica la imagen de la que se parte:
 
 ```
 FROM node:12.22.1-alpine3.11
@@ -86,48 +86,48 @@ RUN yarn install --production
 CMD ["node", "/app/src/index.js"]
 ```
 
-Normalmente para los FROM hay que buscar una imagen relacionada con nuestra app para asi no pelearnos con librerías. Conviene usar los tags para fijar una versión y asegurarnos de que siempre funciona. Para ello, usamos DockerHub. Es recomendable usar Alpine en los contenedores como subversion de linux ya que es una distro muy pequeña y manejable.
+Para el **FROM**, busca en Docker Hub una imagen que ya tenga lo que necesita tu aplicación, en este caso Node.js. Indica siempre la **etiqueta** (*tag*), lo que va detrás de los dos puntos: así fijas la versión y la imagen seguirá funcionando igual dentro de un año. Muchas imágenes tienen una variante basada en **Alpine**, una distribución de Linux muy pequeña que ocupa poco espacio.
 
-**WORKDIR** genera el directorio de trabajo dentro del container, a partir de ahi, todo lo que lancemos se hará en ese directorio.
+**WORKDIR** crea el directorio de trabajo dentro de la imagen. Las instrucciones siguientes se ejecutan en ese directorio.
 
-**COPY** realizará una copia de el directorio origen al destino. En este caso se usa un “.” para el origen (en el que estamos al lanzar el dockerfile) y lo copiamos en el destino “.” que es el WORKDIR definido arriba.
+**COPY** copia archivos de tu equipo a la imagen. El primer punto es el origen (la carpeta desde la que construyes la imagen) y el segundo, el destino (el directorio que has indicado en `WORKDIR`).
 
-**RUN** correrá el comando que le pidamos, en este caso compila la aplicación que hemos volcado en el directorio interno del container
+**RUN** ejecuta una orden mientras se construye la imagen. En este caso, instala las bibliotecas que necesita la aplicación.
 
-Finalmente se ha de especificar el comando que queremos que corra el container al iniciarse. En este caso queremos lanzar el index.js que se encuentra en la carpeta “src”.
+**CMD** indica qué se ejecuta al arrancar el contenedor. En este caso, el archivo `index.js` de la carpeta `src`.
 
-Otra opcion es dejar un ENTRYPOINT, esto deja abierto una ventana que nos permite introducir comandos desde fuera del container a la hora de correrlo. Es útil en contaniers de python o de aplicaciones que vayamos a cambiar su finalidad en tiempo de ejecución.
+En lugar de `CMD` se puede usar **ENTRYPOINT**. La diferencia es que lo que escribas al final de `docker run` se pasa como argumento a ese programa. Es útil para contenedores que se comportan como una orden de la terminal.
 
-Por ultimo, para correr el contenedor ejecutamos en el directorio donde esta el docker file:
+Para construir la imagen, ejecuta esta orden en la carpeta donde está el Dockerfile:
 
 ```
 docker build -t <nombre_imagen> .
 ```
 
-Ahora tendremos la aplicacion corriendo en el puerto 3000.
+La aplicación usa el puerto 3000. En el siguiente apartado verás cómo arrancarla y abrirla en el navegador.
 
 ## Puertos en Docker
 
-Cuando ejecutamos contenedores, estos corren en una red de Docker interna, que no esta compartida con el resto del equipo ni de la red local. Es por eso que tenemos que hacer conexiones entre esa red interna y la red local para poder interactuar con los servicios que levantamos en Docker.
+Los contenedores funcionan en una red interna de Docker, separada de la red de tu equipo. Para poder abrir la aplicación hay que unir un puerto del equipo con uno del contenedor.
 
-En el ejemplo en el que nos encontramos, vamos a vincular el puerto 3000 de la red de Docker, con el de nuestro local host.
+En este ejemplo, unimos el puerto 3000 de tu equipo con el puerto 3000 del contenedor. Después, abre `http://localhost:3000` en el navegador.
 
 ```
-# Le añadimos el -d para que corra en el background
+# -d hace que se ejecute en segundo plano
 # el -p es para asignar el puerto que queremos vincular
 docker run -dp 3000:3000 <nombre_imagen>
 ```
 
-## Persistencia de datos
+## Conservar los datos
 
-El contenido que se genera en los contenedores es volatil, y una vez que el contenedor muere, el contenido despaarace con el. Por tanto, al igual que se hace con los puertos, se puede realizar una referencia entre el contenido que se genera en el contenedor y el almacenamiento persistente de la maquina en la que corre. A continuación, se muestra como hacerlo.
+Lo que se guarda dentro de un contenedor se pierde cuando este se borra. Para conservarlo, se conecta una carpeta de tu equipo con una carpeta del contenedor: todo lo que la aplicación escriba en ella quedará guardado en tu equipo.
 
 ```
 docker run -d -v <ruta local de persistencia de datos>:<ruta interna del contenedor>
         -p 3000:3000 <nombre_imagen>
 ```
 
-Otra cosa buena de los volumenes, es que permite modificar el codigo de la aplicacion sin reconstruir la imagen.
+También se puede conectar la carpeta del código. Así puedes modificar la aplicación sin construir la imagen de nuevo cada vez:
 
 ```
 #Ejemplo
@@ -136,43 +136,42 @@ sudo docker run -d -v /home/usuario/cursos/curso-docker/app/etc/:/etc/todos
                 -v /home/usuario/cursos/curso-docker/app/src:/app/src primera_imagen
 ```
 
-En Windows sería de la siguiente manera:
+En Windows, las rutas se escriben de otra manera:
 ```powershell
 docker run -d -v C:\Users\Usuario\Downloads\tutorial-docker\app\etc:/etc/todos -p 3000:3000 -v C:\Users\Usuario\Downloads\tutorial-docker\app\src:/app/src tutorial
 ```
 
+Con este ejemplo, cualquier cambio que hagas en la carpeta `src` de tu equipo aparece también dentro del contenedor. Según la aplicación, puede que tengas que reiniciarlo para verlo.
 
-Con el ejemplo de codigo anterior, se nos permite modificar el codigo y al relanzar el contenedor se mostrará la nueva version de la aplicacion. No es siquiera necesario relanzar el contenedor.
-
-Una vez se termina de desarrollar en un contenedor, si que es necesario reconstruir la imagen para salvar los cambios y darle consisitencia a toda la aplicacion. Cuando se realiza esto es conveniente reconstruir la app cambiand su tag de la siguiente forma.
+Cuando termines los cambios, construye la imagen otra vez para que los incluya. Conviene ponerle una etiqueta nueva y no perder la versión anterior:
 
 ```
 docker build -t <nombre_imagen>:v2 .
 ```
 
-## Compartir imagenes
+## Compartir imágenes
 
-Cuando se tiene una imagen creada y se quiere compartir, se ha de subir a un registro, imitando asi la dinamica que se siguie en la comparticion de codigo con GitHub, las imagenes de docker se suele subir a DockerHub.
+Igual que el código se comparte en GitHub, las imágenes se comparten en un **registro**. El más usado es Docker Hub.
 
 ```
-# Para hacer login basta con el comando
+# Para iniciar sesión basta con esta orden
 docker login
-# Para subir las imagenes hay que tagearlas y hacer un push
+# Para subir una imagen hay que etiquetarla y después publicarla (push)
 docker tag <id_imagen> <nombre_user/nombre_img:version>
 # Finalmente se sube la imagen
 docker push <tag_imagen:version>
 ```
 
-## Multi-Containers
+## Varios contenedores
 
-Una buena practica es la de correr diferentes containers, cada uno de ellos con una finalidad en especifico. Para ello es necesario crear una red de docker que interconecte cada uno de estos y les permita tener acceso entre los mismos.
+Lo recomendable es que cada contenedor haga una sola cosa: uno para la aplicación, otro para la base de datos, etc. Para que se comuniquen, se crea una red de Docker y se conectan todos a ella.
 
 ```
-# Creamos una red de docker
+# Creamos una red de Docker
 docker network create <nombre_red>
 ```
 
-Ahora, al lanzar contenedores, podremos indicarles la red en la que queremos que se desplieguen y el alias que van a tener en ella. Este alias nos permite despreocuparnos de la IP que cojan en dicha red y tener una referencia directa al contenedor en cuestion
+Al arrancar un contenedor se le puede indicar la red y un **alias**, que es el nombre con el que lo encontrarán los demás. Así no hace falta saber su dirección IP.
 
 ```
 docker run -d
@@ -181,17 +180,17 @@ docker run -d
         -e MYSQL_ROOT_PASSWORD=secret
         -e MYSQL_DATABASE=todos
         mysql:5.7
-# El resto de parametros que se muestran son un ejemplo para lanzar una base de datos SQL
+# El resto de parámetros que se muestran son un ejemplo para lanzar una base de datos SQL
 ```
 
 ```
 # Otro contenedor que se puede lanzar en este ejemplo es el siguiente
 docker run -it --network <nombre_red> nicolaka/netshoot
-# Este contenedor nos permite hacer pruebas de interconexion dentro de la red
+# Este contenedor nos permite hacer pruebas de conexión dentro de la red
 ```
 
 ```
-# Para conectar una app a la base de datos que hemos creado antes se puede hacer asi
+# Para conectar una app a la base de datos que hemos creado antes se puede hacer así
 docker run -dp 3000:3000
           --network <nombre_red>
           -e MYSQL_HOST=mysql
@@ -203,10 +202,10 @@ docker run -dp 3000:3000
 
 ## Docker Compose
 
-Cuando se tiene que manejar un alto volumen de comandos para desplegar una serie de contenedores, lo mejor es usar un archivo de configuracion llamado docker-compose que nos permite desplegar una serie de recursos dentro de una misma red de docker.
+Escribir órdenes tan largas cada vez es incómodo y es fácil equivocarse. Con **Docker Compose** se describe todo en un archivo llamado `docker-compose.yml`. Los contenedores del mismo archivo se conectan automáticamente a la misma red.
 
 ```
-# Version de la sintaxis de docker-compose
+# Versión de la sintaxis de docker-compose
 version: "3.7"
 
 services:
@@ -234,7 +233,7 @@ services:
       MYSQL_DATABASE: todos
 ```
 
-Para correr el fichero docker-compose.yml una vez que se tiene listo hay que usar el siguiente comando:
+Con el archivo ya escrito, todo se arranca con una sola orden:
 
 ```
 docker-compose up -d

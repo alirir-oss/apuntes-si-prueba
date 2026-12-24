@@ -3,122 +3,93 @@ title: "11. WSL"
 weight: 11
 ---
 
-# **Windows Subsystem for Linux (WSL)**
+# 11. Windows Subsystem for Linux (WSL)
 
+## 1. Què és WSL?
+**WSL** (*Windows Subsystem for Linux*, subsistema de Windows per a Linux) és una funció de Windows que permet utilitzar un terminal i programes de Linux sense eixir de Windows. No cal instal·lar Linux en una altra partició ni crear una màquina virtual a mà.
 
-## **1. Què és WSL?**
-**Windows Subsystem for Linux (WSL)** és una **funcionalitat de Windows** que permet executar un **entorn Linux complet** directament en Windows sense necessitat d'una màquina virtual tradicional, d'una arrencada dual (*dual boot*) o d'un servidor remot. El va desenvolupar Microsoft en col·laboració amb la comunitat de Linux per a oferir una experiència de desenvolupament integrada i eficient.
+### Per a què servix
+- Executar programes de Linux des de Windows quasi a la mateixa velocitat que en un equip amb Linux.
+- Utilitzar les eines habituals de desenvolupament (`git`, `docker`, `python`, Node.js…) en un entorn Linux, que és el que tindran la majoria dels servidors.
+- Obrir els fitxers de Windows des de Linux i a l'inrevés.
+- En WSL 2, executar també programes de Linux amb finestres i aprofitar la targeta gràfica.
 
-### **Característiques principals**
-- **Integració nativa**: Executa binaris de Linux directament en Windows, amb un rendiment pròxim al natiu.
-- **Sense la sobrecàrrega d'una màquina virtual**: A diferència de solucions com VirtualBox o VMware, WSL no requereix una VM completa, cosa que redueix el consum de recursos.
-- **Accés al sistema de fitxers de Windows**: Els fitxers de Linux i de Windows són accessibles des dels dos entorns.
-- **Suport per a GUI i GPU**: WSL 2 permet executar aplicacions gràfiques de Linux (GUI) i aprofitar l'acceleració per maquinari (GPU) per a tasques com l'aprenentatge automàtic (*machine learning*) o el desenvolupament gràfic.
-- **Compatibilitat amb eines de desenvolupament**: Ideal per a desenvolupadors que necessiten eines com `git`, `docker`, `python`, `node.js`, etc., en un entorn Linux.
+## 2. Versions de WSL
+Hi ha dues versions, que funcionen de manera molt diferent. L'actual és **WSL 2**, i és la que utilitzarem:
 
----
+| | WSL 1 | WSL 2 |
+| --- | --- | --- |
+| Com funciona | Traduïx les peticions dels programes de Linux al nucli de Windows | Utilitza un nucli de Linux real dins d'una màquina virtual lleugera, que Windows gestiona sol |
+| Compatibilitat | Alguns programes no funcionen | Quasi tots els programes funcionen |
+| Velocitat amb fitxers | Millor si els fitxers estan en el disc de Windows | Millor si els fitxers estan dins de Linux |
+| Programes amb finestres | No | Sí |
+| Docker | No | Sí, amb Docker Desktop |
+| Consum de memòria | Baix | Major |
 
-## **2. Versions de WSL**
-Hi ha dues versions de WSL, cadascuna amb les seves pròpies característiques:
+## 3. Requisits
+- **Windows 11**.
+- Processador de 64 bits (x64 o ARM64).
+- **Virtualització per maquinari** activada en la UEFI. En els equips Intel s'anomena **VT-x** i en els AMD, **AMD-V**.
+- Espai lliure en el disc: almenys 1 GB, i més segons els programes que instal·les.
 
+## 4. Instal·lació
 
-Comparativa entre WSL 1 i WSL 2
-
-
-| **Aspecte**               | **WSL 1**                                      | **WSL 2**                                      |
-|---------------------------|------------------------------------------------|------------------------------------------------|
-| **Arquitectura**          | Capa de traducció de crides al sistema.   | Màquina virtual lleugera amb un kernel Linux real. |
-| **Rendiment**           | Bo per a operacions amb fitxers.           | Millor rendiment general (especialment en operacions del sistema de fitxers i de xarxa). |
-| **Compatibilitat**        | 100% compatible amb les crides al sistema.     | Compatible amb la majoria d'aplicacions, però hi pot haver diferències en les crides al sistema. |
-| **Suport per a GUI**      | No admet aplicacions gràfiques.             | Admet aplicacions GUI de Linux.             |
-| **Suport per a Docker**   | Requereix configuració addicional.              | Integració nativa amb Docker Desktop.         |
-| **Consum de recursos**   | Baix.                                          | Més alt (per la VM lleugera).                      |
-| **Temps d'inici**      | Ràpid.                                        | Més lent (per la inicialització de la VM).    |
-| **Kernel**                | Utilitza el kernel de Windows.                      | Utilitza un kernel Linux real.                      |
-
----
----
-
-## **3. Requisits per a WSL en Windows 11**
-- **Versió de Windows**: Windows 11 (versió 22000 o superior).
-- **Arquitectura**: x64, ARM64 o x86 (WSL 2 només està disponible per a x64 i ARM64).
-- **Virtualització**: Ha d'estar habilitada en la BIOS/UEFI (tecnologia **VT-x** per a Intel o **AMD-V** per a AMD).
-- **Espai en disc**: Almenys 1 GB per a la instal·lació de WSL i de la distribució de Linux.
-
----
-
-## **4. Instal·lació de WSL en Windows 11**
-
-### **4.1 Habilitar WSL**
-1. **Obrir PowerShell com a administrador** i executar:
+### 4.1 Activar WSL
+1. Obri **PowerShell com a administrador** i executa:
 ```powershell
 wsl --install
 ```
-- Aquesta ordre instal·larà WSL 2 i la distribució de Linux per defecte (Ubuntu).
+Aquesta ordre instal·la WSL 2 i Ubuntu, que és la distribució per defecte.
 
-2. **Reiniciar l'equip** per a aplicar els canvis.
+2. **Reinicia l'equip.**
 
-3. **Verificar la instal·lació**:
+3. Comprova la instal·lació:
 ```powershell
 wsl --list --verbose
 ```
-- Mostra les distribucions de Linux instal·lades i la seva versió de WSL.
+Mostra les distribucions instal·lades i la versió de WSL que utilitza cadascuna.
 
----
+### 4.2 Instal·lar una altra distribució
+Pots tindre diverses distribucions alhora. S'instal·len de dues maneres:
 
-### **4.2 Instal·lar una distribució de Linux**
-1. **Des de Microsoft Store**:
-- Obrir la botiga i buscar la distribució desitjada (p. ex. Ubuntu, Debian, Kali Linux, Fedora, etc.).
-- Fer clic en **"Obtindre"** per a descarregar-la i instal·lar-la.
+- **Des de Microsoft Store**: busca la que vulgues (Debian, Fedora, Kali Linux…) i prem **Obtindre**.
 
-2. **Des de PowerShell**:
-- Llistar les distribucions disponibles:
+- **Des de PowerShell**: primer, mira quines hi ha disponibles:
 ```powershell
 wsl --list --online
 ```
-- Instal·lar una distribució específica (p. ex. Debian):
+  Després, instal·la la que tries, per exemple Debian:
 ```powershell
 wsl --install -d Debian
 ```
 
-3. **Iniciar la distribució**:
-- Buscar la distribució instal·lada en el menú d'inici (p. ex. "Ubuntu") i obrir-la.
-- S'obrirà un terminal de Linux on caldrà configurar l'usuari i la contrasenya.
+La primera vegada que òbrigues la distribució (la trobaràs en el menú Inici) et demanarà crear un usuari i una contrasenya de Linux. No han de ser els mateixos que en Windows. En escriure la contrasenya no apareix res en la pantalla: és normal.
 
----
-
-### **4.3 Configurar WSL 2 com a versió predeterminada (ja no és necessari)**
-1. **Establir la versió de WSL**:
+### 4.3 Triar la versió de WSL
+Les distribucions noves ja utilitzen WSL 2. Si en el teu equip no fora així, pots indicar-ho amb:
 ```powershell
 wsl --set-default-version 2
 ```
-- Això estableix WSL 2 com a versió predeterminada per a les distribucions noves.
 
-2. **Convertir una distribució existent a WSL 2**:
+Per a passar a WSL 2 una distribució que ja estava instal·lada:
 ```powershell
 wsl --set-version [NomDistribució] 2
 ```
-- Exemple:
+Per exemple:
 ```powershell
 wsl --set-version Ubuntu 2
 ```
 
----
+## 5. Configuració avançada
 
-## **5. Configuració Avançada de WSL**
+Res del que seguix és necessari per a les pràctiques. Consulta-ho si ho necessites.
 
-### **5.1 Configurar el kernel de WSL 2**
-- WSL 2 utilitza un kernel Linux personalitzat per Microsoft. Per a actualitzar-lo manualment:
-1. Descarregar el kernel des del repositori oficial de Microsoft:
-[WSL 2 Kernel](https://github.com/microsoft/WSL2-Linux-Kernel).
-2. Substituir el fitxer `kernel` en la carpeta d'instal·lació de WSL.
+### 5.1 Utilitzar un nucli propi
+WSL 2 utilitza un nucli de Linux preparat per Microsoft, que s'actualitza amb `wsl --update`. El codi està publicat en [GitHub](https://github.com/microsoft/WSL2-Linux-Kernel), i qui necessite un nucli diferent pot compilar-lo i indicar-lo en el fitxer `.wslconfig`.
 
----
+### 5.2 Limitar els recursos
+WSL 2 pot arribar a ocupar prou memòria. Per a limitar-la, crea o modifica el fitxer `.wslconfig` en la teua carpeta d'usuari de Windows (`C:\Users\[ElTeuUsuari]\.wslconfig`):
 
-### **5.2 Limitar l'ús de recursos**
-Es pot limitar l'ús de CPU, de memòria RAM i d'espai en disc de WSL 2 editant el fitxer `.wslconfig` en el directori d'usuari de Windows (`C:\Users\[ElTeuUsuari]\.wslconfig`).
-
-**Exemple de `.wslconfig`**:
 ```ini
 [wsl2]
 memory=4GB    # Limita la memòria RAM a 4 GB
@@ -127,109 +98,83 @@ swap=1GB       # Limita l'espai de swap a 1 GB
 swapFile=C:\\temp\\wsl-swap.vhdx  # Ubicació personalitzada del fitxer de swap
 ```
 
-- **Aplicar els canvis**:
-- Reiniciar WSL:
+Perquè els canvis tinguen efecte, apaga WSL i torna a obrir-lo:
 ```powershell
 wsl --shutdown
 ```
 
----
+### 5.3 Accedir als fitxers de Windows des de Linux
+Els discos de Windows apareixen dins del directori `/mnt`. Per exemple, `C:\Users` està en `/mnt/c/Users`.
 
-### **5.3 Accedir als fitxers de Windows des de Linux**
-- Els fitxers de Windows es munten automàticament en `/mnt/` dins de WSL.
-  - Exemple: `C:\Users` està disponible en `/mnt/c/Users/`.
-- **Permisos**: Els fitxers creats des de Linux poden tindre problemes de permisos en Windows. Per a solucionar-ho, es pot utilitzar l'ordre:
+Si tens problemes de permisos amb els fitxers de Windows, torna a muntar el disc indicant que són del teu usuari:
 ```bash
 sudo umount /mnt/c
 sudo mount -t drvfs C: /mnt/c -o uid=$(id -u),gid=$(id -g)
 ```
 
----
-
-### **5.4 Integrar WSL amb Docker**
-1. **Instal·lar Docker Desktop** des del [web oficial de Docker](https://www.docker.com/products/docker-desktop/).
-2. **Habilitar la integració amb WSL**:
-- Obrir Docker Desktop.
-- Anar a **Settings > Resources > WSL Integration**.
-- Seleccionar la distribució de WSL que es vol integrar.
-3. **Verificar la integració**:
-- Des del terminal de WSL, executar:
+### 5.4 Utilitzar Docker amb WSL
+1. Instal·la [Docker Desktop](https://www.docker.com/products/docker-desktop/) en Windows.
+2. En Docker Desktop, entra en **Settings > Resources > WSL Integration** i activa la teua distribució.
+3. Comprova-ho des del terminal de Linux:
 ```bash
 docker --version
 ```
-- Si està configurat correctament, mostrarà la versió de Docker.
+Si apareix la versió de Docker, està ben configurat.
 
----
+### 5.5 Programes amb finestres
+En **Windows 11** no cal configurar res: els programes de Linux amb finestres s'obrin directament (la funció s'anomena **WSLg**).
 
-### **5.5 Configurar una GUI per a WSL 2**
-1. **Instal·lar un servidor X en Windows**:
-- Opcions populars:
-- [VcXsrv](https://sourceforge.net/projects/vcxsrv/)
-- [X410](https://x410.dev/)
-- [GWSL](https://www.microsoft.com/store/productId/9NL6KD1H33V3) (per a Windows 11).
-2. **Configurar la variable d'entorn `DISPLAY` en WSL**:
-- Editar el fitxer `~/.bashrc` o `~/.zshrc` i afegir:
+En versions antigues de Windows 10 calia instal·lar en Windows un *servidor X*, el programa que dibuixa les finestres de Linux, com [VcXsrv](https://sourceforge.net/projects/vcxsrv/), [X410](https://x410.dev/) o [GWSL](https://www.microsoft.com/store/productId/9NL6KD1H33V3). A més, calia afegir aquestes línies al fitxer `~/.bashrc`:
 ```bash
 export DISPLAY=$(grep -m 1 nameserver /etc/resolv.conf | awk '{print $2}'):0.0
 export LIBGL_ALWAYS_INDIRECT=1
 ```
-- Tornar a carregar el fitxer:
+I tornar a carregar-lo:
 ```bash
 source ~/.bashrc
 ```
-3. **Provar-ho amb una aplicació gràfica**:
-- Instal·lar una aplicació gràfica en WSL (p. ex. `x11-apps` en Ubuntu):
+Per a provar-ho, instal·la un programa xicotet amb finestra, com els de `x11-apps`:
 ```bash
 sudo apt update && sudo apt install x11-apps
 ```
-- Executar:
+I executa:
 ```bash
 xeyes
 ```
-- Hauria d'aparéixer una finestra amb els ulls d'X11.
+Apareixerà una finestra amb dos ulls que seguixen el ratolí.
 
----
+## 6. Ordres principals
 
-## **6. Ordres Principals de WSL**
+### 6.1 En PowerShell (Windows)
 
-### **6.1 Ordres en PowerShell (Windows)**
-
-Ordres de WSL en PowerShell
-
-
-| **Ordre**                              | **Descripció**                                                                                     |
+| Ordre                                    | Descripció                                                                                         |
 |------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | `wsl --install`                          | Instal·la WSL i la distribució per defecte (Ubuntu).                                                |
-| `wsl --list --verbose`                   | Llista les distribucions instal·lades i la seva versió de WSL.                                           |
+| `wsl --list --verbose`                   | Llista les distribucions instal·lades i la seua versió de WSL.                                           |
 | `wsl --list --online`                    | Llista les distribucions disponibles per a instal·lar.                                              |
 | `wsl --install -d [Distribució]`        | Instal·la una distribució específica de Linux.                                                     |
-| `wsl --unregister [Distribució]`        | Desinstal·la una distribució de WSL.                                                               |
-| `wsl --set-default [Distribució]`      | Estableix la distribució predeterminada.                                                         |
+| `wsl --unregister [Distribució]`        | Desinstal·la una distribució i **esborra tots els seus fitxers**.                                  |
+| `wsl --set-default [Distribució]`      | Establix la distribució predeterminada.                                                         |
 | `wsl --set-version [Distribució] [Versió]` | Canvia la versió de WSL (1 o 2) d'una distribució.                                           |
-| `wsl --set-default-version [Versió]`   | Estableix la versió predeterminada de WSL per a les distribucions noves.                             |
+| `wsl --set-default-version [Versió]`   | Establix la versió predeterminada de WSL per a les distribucions noves.                             |
 | `wsl --shutdown`                         | Apaga totes les distribucions de WSL.                                                             |
 | `wsl --update`                           | Actualitza el kernel de WSL 2.                                                                       |
 | `wsl -l -v`                              | Llista les distribucions instal·lades amb detalls.                                                  |
 | `wsl -t [Distribució]`                  | Atura una distribució específica.                                                              |
 | `wsl -d [Distribució]`                  | Inicia una distribució específica.                                                               |
 
----
+### 6.2 Dins de Linux
 
-### **6.2 Ordres dins de WSL (Linux)**
-
-Ordres útils dins de WSL
-
-
-| **Ordre**                              | **Descripció**                                                                                     |
+| Ordre                                    | Descripció                                                                                         |
 |------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | `sudo apt update && sudo apt upgrade -y` | Actualitza els paquets en distribucions basades en Debian/Ubuntu.                                  |
 | `sudo dnf update -y`                     | Actualitza els paquets en distribucions basades en Fedora.                                         |
-| `wslpath [RutaWindows]`                  | Converteix una ruta de Windows en una ruta de WSL (p. ex. `wslpath "C:\Users"` → `/mnt/c/Users`).        |
+| `wslpath [RutaWindows]`                  | Convertix una ruta de Windows en una ruta de WSL (p. ex. `wslpath "C:\Users"` → `/mnt/c/Users`).        |
 | `explorer.exe .`                         | Obri l'explorador de fitxers de Windows en la carpeta actual de WSL.                              |
-| `code .`                                 | Obri Visual Studio Code en la carpeta actual de WSL (requereix VS Code amb l'extensió *Remote - WSL*). |
+| `code .`                                 | Obri Visual Studio Code en la carpeta actual de WSL (requerix VS Code amb l'extensió *Remote - WSL*). |
 | `ping [IP/Domini]`                      | Prova la connectivitat de xarxa des de WSL.                                                           |
 | `ip addr`                                | Mostra l'adreça IP de la interfície de xarxa de WSL.                                              |
 | `cat /etc/os-release`                    | Mostra informació sobre la distribució de Linux instal·lada.                                     |
 | `df -h`                                  | Mostra l'ús de l'espai en disc en WSL.                                                        |
 | `free -h`                                | Mostra l'ús de memòria RAM en WSL.                                                              |
-| `htop`                                   | Mostra un monitor de processos interactiu (requereix instal·lació: `sudo apt install htop`).       |
+| `htop`                                   | Mostra un monitor de processos interactiu (requerix instal·lació: `sudo apt install htop`).       |

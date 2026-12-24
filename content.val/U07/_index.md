@@ -78,5 +78,5 @@ En acabar la unitat, el servidor tindrà aquests ports accessibles **des de la x
 | 53/UDP i 53/TCP | DNS (AdGuard Home) | Xarxa local |
 | 67/UDP | DHCP (Kea) | Xarxa local |
 | 80/TCP | Nginx: `web`, `nube`, `panel` i `docs` | Xarxa local |
-| 3000/TCP | Tauler d'AdGuard Home | **Només** `127.0.0.1` (a través d'un túnel SSH) |
-| 7890, 8081 i 3001/TCP | GoAccess, FileBrowser i Wiki.js | **Només** `127.0.0.1` (a través de Nginx) |
+| 3000/TCP | Tauler d'AdGuard Home | Només `127.0.0.1` (a través d'un túnel SSH) |
+| 7890, 8081 i 3001/TCP | GoAccess, FileBrowser i Wiki.js | Només `127.0.0.1` (a través de Nginx) |

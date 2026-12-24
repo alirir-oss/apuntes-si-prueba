@@ -78,5 +78,5 @@ Al acabar la unidad, el servidor tendrá estos puertos accesibles **desde la red
 | 53/UDP y 53/TCP | DNS (AdGuard Home) | Red local |
 | 67/UDP | DHCP (Kea) | Red local |
 | 80/TCP | Nginx: `web`, `nube`, `panel` y `docs` | Red local |
-| 3000/TCP | Panel de AdGuard Home | **Solo** `127.0.0.1` (a través de un túnel SSH) |
-| 7890, 8081 y 3001/TCP | GoAccess, FileBrowser y Wiki.js | **Solo** `127.0.0.1` (a través de Nginx) |
+| 3000/TCP | Panel de AdGuard Home | Solo `127.0.0.1` (a través de un túnel SSH) |
+| 7890, 8081 y 3001/TCP | GoAccess, FileBrowser y Wiki.js | Solo `127.0.0.1` (a través de Nginx) |

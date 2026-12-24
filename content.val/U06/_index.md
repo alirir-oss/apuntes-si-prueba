@@ -7,7 +7,7 @@ bookCollapseSection: true
 
 # Unitat 6. Instal·lació de serveis de xarxa bàsics
 
-Quan obris una web des del teu portàtil passen, sense que te n'adones, almenys tres coses: el teu equip rep una IP d'un **servidor DHCP**, tradueix el nom de la web a una IP amb un **servidor DNS** i demana la pàgina a un **servidor web**. Són els serveis de xarxa en què es recolza qualsevol aplicació que desenvolupes.
+Quan obris una web des del teu portàtil passen, sense que te n'adones, almenys tres coses: el teu equip rep una IP d'un **servidor DHCP**, traduïx el nom de la web a una IP amb un **servidor DNS** i demana la pàgina a un **servidor web**. Són els serveis de xarxa en què es recolza qualsevol aplicació que desenvolupes.
 
 En aquesta unitat instal·laràs aquests tres serveis en un **Ubuntu Server**, primer de manera clàssica (paquets del sistema) i després amb **Docker**, i els faràs treballar junts: al final, qualsevol equip de la teua xarxa podrà escriure `http://web.dam.internal` o `http://nube.dam.internal` en el navegador i arribar al teu servidor.
 
@@ -95,7 +95,7 @@ sudo nmcli connection modify "$CONEXION" ipv4.method auto ipv4.gateway "" ipv4.a
 
 ### Connectar-se al servidor per SSH
 
-Treballaràs en el servidor **des del client**, per SSH (ho vas veure en la [Unitat 5]({{< relref "/U05/U05.12-Herramientas-Puertos-Protocolos-VAL.md" >}})). Així pots copiar i apegar ordres i fitxers de configuració. Si en instal·lar Ubuntu Server no vas marcar *Install OpenSSH server*, instal·la'l des de la consola del servidor:
+Treballaràs en el servidor des del client, per SSH (ho vas veure en la [Unitat 5]({{< relref "/U05/U05.12-Herramientas-Puertos-Protocolos-VAL.md" >}})). Així pots copiar i apegar ordres i fitxers de configuració. Si en instal·lar Ubuntu Server no vas marcar *Install OpenSSH server*, instal·la'l des de la consola del servidor:
 
 ```bash
 sudo apt update && sudo apt install openssh-server   # Instal·la el servidor SSH
