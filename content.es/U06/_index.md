@@ -43,7 +43,7 @@ Las prácticas son **acumulativas**: cada una parte del servidor tal como quedó
 
 ## Entorno de prácticas
 
-Sigues en la [red del laboratorio de la Unidad 4]({{< relref "/U04/_index.md#la-red-del-laboratorio" >}}): la **Red NAT** `NatNetwork` (`10.0.2.0/24`). La novedad es que **desactivarás el DHCP de VirtualBox**, porque el DHCP de la red lo dará tu servidor. Trabajarás sobre todo con dos máquinas: **srv** y **cliente**.
+Sigues en la [red del laboratorio de la Unidad 4]({{< relref "/U04/_index.md#la-red-del-laboratorio" >}}): la **Red NAT** `NatNetwork` (`10.0.2.0/24`). La novedad es que **desactivarás el DHCP de VirtualBox**, porque el DHCP de la red lo dará tu servidor. Trabajarás con las dos máquinas de la práctica de Samba: **srv** y **cliente**.
 
 ```mermaid
 graph LR
@@ -60,10 +60,7 @@ graph LR
 | **srv**: Ubuntu Server 26.04 LTS (2 GB de RAM, 20 GB de disco) | IP **estática** `10.0.2.20/24`, puerta de enlace `10.0.2.1` | Servidor de todos los servicios. Se administra por **SSH** desde el cliente. |
 | **cliente**: Ubuntu 26.04 LTS escritorio | **DHCP**. Primero recibirá una IP del rango `.100`–`.200` y, tras crear una reserva en la práctica 2.1, siempre `10.0.2.50` | Probar los servicios: recibir IP, resolver nombres, abrir las webs en el navegador. |
 | *(opcional)* Windows 11 | **DHCP**, con reserva para `10.0.2.60` | Comprobar que los servicios funcionan igual desde otro sistema operativo. |
-| **DC01**: Windows Server 2025 (de la Unidad 4) | IP **estática** `10.0.2.10/24` | No se usa en esta unidad: puedes dejarlo apagado para ahorrar memoria. |
-
-> [!IMPORTANT]
-> **srv** ocupa la IP `10.0.2.20`, la misma que tenía la máquina `servidor` de la práctica de Samba, y la releva como servidor Linux del laboratorio. **No enciendas las dos a la vez**: dos equipos con la misma IP en una red dejan de funcionar bien.
+| **DC01**: Windows Server 2025 (de la Unidad 4) | IP **estática** `10.0.2.10/24` | No se usa en las unidades 6 y 7: déjalo apagado. |
 
 ### Desactivar el DHCP de VirtualBox
 

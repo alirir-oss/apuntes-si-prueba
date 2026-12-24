@@ -58,7 +58,7 @@ Totes les màquines es connecten a la mateixa **Xarxa NAT** de VirtualBox, `NatN
 | --- | --- | --- |
 | Porta d'enllaç (la crea VirtualBox) | `10.0.2.1` | En crear la Xarxa NAT |
 | **DC01**: Windows Server 2025 | `10.0.2.10` | Pràctica 2.1 |
-| **Servidor Linux** | `10.0.2.20` | Pràctica 1.1 (màquina `servidor`). Des de la Unitat 6, la utilitzarà `srv`, amb Ubuntu Server |
+| **srv**: servidor Linux | `10.0.2.20` | Pràctica 1.1. És la mateixa màquina que utilitzaràs en les unitats 6 i 7 |
 | **client**: Ubuntu d'escriptori | `10.0.2.50` | Pràctica 1.1 |
 | **Windows 11** | `10.0.2.60` | Pràctica 2.2 |
 

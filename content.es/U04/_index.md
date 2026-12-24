@@ -58,7 +58,7 @@ Todas las máquinas se conectan a la misma **Red NAT** de VirtualBox, `NatNetwor
 | --- | --- | --- |
 | Puerta de enlace (la crea VirtualBox) | `10.0.2.1` | Al crear la Red NAT |
 | **DC01**: Windows Server 2025 | `10.0.2.10` | Práctica 2.1 |
-| **Servidor Linux** | `10.0.2.20` | Práctica 1.1 (máquina `servidor`). Desde la Unidad 6, la usará `srv`, con Ubuntu Server |
+| **srv**: servidor Linux | `10.0.2.20` | Práctica 1.1. Es la misma máquina que usarás en las unidades 6 y 7 |
 | **cliente**: Ubuntu de escritorio | `10.0.2.50` | Práctica 1.1 |
 | **Windows 11** | `10.0.2.60` | Práctica 2.2 |
 

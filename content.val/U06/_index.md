@@ -43,7 +43,7 @@ Les pràctiques són **acumulatives**: cadascuna partix del servidor tal com va 
 
 ## Entorn de pràctiques
 
-Continues en la [xarxa del laboratori de la Unitat 4]({{< relref "/U04/_index.md#la-xarxa-del-laboratori" >}}): la **Xarxa NAT** `NatNetwork` (`10.0.2.0/24`). La novetat és que **desactivaràs el DHCP de VirtualBox**, perquè el DHCP de la xarxa el donarà el teu servidor. Treballaràs sobretot amb dues màquines: **srv** i **client**.
+Continues en la [xarxa del laboratori de la Unitat 4]({{< relref "/U04/_index.md#la-xarxa-del-laboratori" >}}): la **Xarxa NAT** `NatNetwork` (`10.0.2.0/24`). La novetat és que **desactivaràs el DHCP de VirtualBox**, perquè el DHCP de la xarxa el donarà el teu servidor. Treballaràs amb les dues màquines de la pràctica de Samba: **srv** i **client**.
 
 ```mermaid
 graph LR
@@ -60,10 +60,7 @@ graph LR
 | **srv**: Ubuntu Server 26.04 LTS (2 GB de RAM, 20 GB de disc) | IP **estàtica** `10.0.2.20/24`, porta d'enllaç `10.0.2.1` | Servidor de tots els serveis. S'administra per **SSH** des del client. |
 | **client**: Ubuntu 26.04 LTS escriptori | **DHCP**. Primer rebrà una IP del rang `.100`–`.200` i, després de crear una reserva en la pràctica 2.1, sempre `10.0.2.50` | Provar els serveis: rebre IP, resoldre noms, obrir les webs en el navegador. |
 | *(opcional)* Windows 11 | **DHCP**, amb reserva per a `10.0.2.60` | Comprovar que els serveis funcionen igual des d'un altre sistema operatiu. |
-| **DC01**: Windows Server 2025 (de la Unitat 4) | IP **estàtica** `10.0.2.10/24` | No s'utilitza en aquesta unitat: pots deixar-lo apagat per a estalviar memòria. |
-
-> [!IMPORTANT]
-> **srv** ocupa la IP `10.0.2.20`, la mateixa que tenia la màquina `servidor` de la pràctica de Samba, i la relleva com a servidor Linux del laboratori. **No encengues les dues alhora**: dos equips amb la mateixa IP en una xarxa deixen de funcionar bé.
+| **DC01**: Windows Server 2025 (de la Unitat 4) | IP **estàtica** `10.0.2.10/24` | No s'utilitza en les unitats 6 i 7: deixa'l apagat. |
 
 > [!NOTE]
 > Per a facilitar que els dos grups treballen amb la mateixa configuració, els noms de la xarxa (`NatNetwork`), de les carpetes del servidor i dels dominis (`web.dam.internal`, `nube.dam.internal`) són els mateixos que en la versió en castellà. En els menús de VirtualBox, AdGuard Home i Windows, els noms apareixen en castellà, tal com els veuràs en els equips de l'aula.
