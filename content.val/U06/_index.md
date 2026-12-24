@@ -43,37 +43,54 @@ Les pràctiques són **acumulatives**: cadascuna partix del servidor tal com va 
 
 ## Entorn de pràctiques
 
-Utilitzaràs dues màquines virtuals connectades a una **Xarxa NAT** nova, en què **desactivaràs el DHCP de VirtualBox**: el DHCP de la xarxa el donarà el teu servidor.
+Continues en la [xarxa del laboratori de la Unitat 4]({{< relref "/U04/_index.md#la-xarxa-del-laboratori" >}}): la **Xarxa NAT** `NatNetwork` (`10.0.2.0/24`). La novetat és que **desactivaràs el DHCP de VirtualBox**, perquè el DHCP de la xarxa el donarà el teu servidor. Treballaràs sobretot amb dues màquines: **srv** i **client**.
 
 ```mermaid
 graph LR
-    INT((Internet)) --- GW["Porta d'enllaç de VirtualBox<br/>192.168.100.1"]
-    GW --- SW{{"Xarxa NAT «RedServicios»<br/>192.168.100.0/24<br/>(sense DHCP de VirtualBox)"}}
-    SW --- SRV["srv · Ubuntu Server 26.04<br/>192.168.100.10 (estàtica)<br/>Kea · AdGuard Home · Nginx · FileBrowser"]
-    SW --- CLI["client · Ubuntu 26.04 escriptori<br/>IP per DHCP (.100 – .200)"]
-    SW -.- WIN["(opcional) Windows 11<br/>IP per DHCP"]
+    INT((Internet)) --- GW["Porta d'enllaç de VirtualBox<br/>10.0.2.1"]
+    GW --- SW{{"Xarxa NAT «NatNetwork»<br/>10.0.2.0/24<br/>(sense DHCP de VirtualBox)"}}
+    SW --- SRV["srv · Ubuntu Server 26.04<br/>10.0.2.20 (estàtica)<br/>Kea · AdGuard Home · Nginx · FileBrowser"]
+    SW --- CLI["client · Ubuntu 26.04 escriptori<br/>10.0.2.50 (reserva DHCP)"]
+    SW -.- WIN["(opcional) Windows 11<br/>10.0.2.60 (reserva DHCP)"]
+    SW -.- DC["(Unitat 4) DC01 · Windows Server 2025<br/>10.0.2.10 (estàtica)"]
 ```
 
 | Màquina virtual | Configuració de xarxa | Ús |
 | --- | --- | --- |
-| **srv**: Ubuntu Server 26.04 LTS (2 GB de RAM, 20 GB de disc) | IP **estàtica** `192.168.100.10/24`, porta d'enllaç `192.168.100.1` | Servidor de tots els serveis. S'administra per **SSH** des del client. |
-| **client**: Ubuntu 26.04 LTS escriptori | **DHCP** | Provar els serveis: rebre IP, resoldre noms, obrir les webs en el navegador. |
-| *(opcional)* Windows 11 | **DHCP** | Comprovar que els serveis funcionen igual des d'un altre sistema operatiu. |
+| **srv**: Ubuntu Server 26.04 LTS (2 GB de RAM, 20 GB de disc) | IP **estàtica** `10.0.2.20/24`, porta d'enllaç `10.0.2.1` | Servidor de tots els serveis. S'administra per **SSH** des del client. |
+| **client**: Ubuntu 26.04 LTS escriptori | **DHCP**. Primer rebrà una IP del rang `.100`–`.200` i, després de crear una reserva en la pràctica 2.1, sempre `10.0.2.50` | Provar els serveis: rebre IP, resoldre noms, obrir les webs en el navegador. |
+| *(opcional)* Windows 11 | **DHCP**, amb reserva per a `10.0.2.60` | Comprovar que els serveis funcionen igual des d'un altre sistema operatiu. |
+| **DC01**: Windows Server 2025 (de la Unitat 4) | IP **estàtica** `10.0.2.10/24` | No s'utilitza en aquesta unitat: pots deixar-lo apagat per a estalviar memòria. |
+
+> [!IMPORTANT]
+> **srv** ocupa la IP `10.0.2.20`, la mateixa que tenia la màquina `servidor` de la pràctica de Samba, i la relleva com a servidor Linux del laboratori. **No encengues les dues alhora**: dos equips amb la mateixa IP en una xarxa deixen de funcionar bé.
 
 > [!NOTE]
-> Per a facilitar que els dos grups treballen amb la mateixa configuració, els noms de la xarxa (`RedServicios`), de les carpetes del servidor i dels dominis (`web.dam.internal`, `nube.dam.internal`) són els mateixos que en la versió en castellà. En els menús de VirtualBox, AdGuard Home i Windows, els noms apareixen en castellà, tal com els veuràs en els equips de l'aula.
+> Per a facilitar que els dos grups treballen amb la mateixa configuració, els noms de la xarxa (`NatNetwork`), de les carpetes del servidor i dels dominis (`web.dam.internal`, `nube.dam.internal`) són els mateixos que en la versió en castellà. En els menús de VirtualBox, AdGuard Home i Windows, els noms apareixen en castellà, tal com els veuràs en els equips de l'aula.
 
-### Crear la Xarxa NAT sense DHCP
+### Desactivar el DHCP de VirtualBox
 
-1. En VirtualBox: **Archivo > Herramientas > Administrador de red > Redes NAT > Crear**.
-2. Nom: `RedServicios`. Prefix IPv4: `192.168.100.0/24`.
+1. Apaga totes les màquines virtuals.
+2. En VirtualBox: **Archivo > Herramientas > Administrador de red > Redes NAT** i selecciona `NatNetwork`. Si no la tens, prem **Crear** i posa-li aquest nom i el prefix IPv4 `10.0.2.0/24`.
 3. **Desmarca «Habilitar DHCP»** i aplica els canvis.
-4. En cada màquina: **Configuración > Red > Adaptador 1 > Conectado a: Red NAT > Nombre: RedServicios**.
+4. En cada màquina, comprova **Configuración > Red > Adaptador 1 > Conectado a: Red NAT > Nombre: NatNetwork**.
 
 Des del terminal de l'amfitrió s'aconseguix el mateix amb:
 
 ```bash
-VBoxManage natnetwork add --netname RedServicios --network "192.168.100.0/24" --enable --dhcp off
+# Si la xarxa ja existix
+VBoxManage natnetwork modify --netname NatNetwork --dhcp off
+# Si no existix
+VBoxManage natnetwork add --netname NatNetwork --network "10.0.2.0/24" --enable --dhcp off
+```
+
+### Posar el client en DHCP
+
+En la Unitat 4 el **client** tenia la IP fixa `10.0.2.50`. Perquè la demane al teu servidor, torna'l a la configuració automàtica i **apaga'l** fins que la pràctica 2.1 t'indique que l'arranques:
+
+```bash
+CONEXION=$(nmcli -g GENERAL.CONNECTION device show enp0s3)
+sudo nmcli connection modify "$CONEXION" ipv4.method auto ipv4.gateway "" ipv4.addresses "" ipv4.dns ""
 ```
 
 > [!CAUTION]
@@ -91,7 +108,7 @@ sudo systemctl enable --now ssh                       # L'arranca i el deixa act
 Des del client (canvia `alumne` pel teu usuari del servidor):
 
 ```bash
-ssh alumne@192.168.100.10
+ssh alumne@10.0.2.20
 ```
 
 ### Ports que utilitzarà el servidor

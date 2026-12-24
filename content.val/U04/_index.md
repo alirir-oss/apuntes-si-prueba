@@ -50,6 +50,21 @@ Totes les pràctiques es fan en **màquines virtuals** (Unitat 2). Abans de come
 | **Windows 11 Pro o Education** | 2, 3, 4 i 5.1 |
 | **Windows Server 2025** (s'instal·la en la pràctica 2.1) | 2.1, 2.2 i 4 |
 
+### La xarxa del laboratori
+
+Totes les màquines es connecten a la mateixa **Xarxa NAT** de VirtualBox, `NatNetwork`, amb el rang `10.0.2.0/24`. Cadascuna tindrà **sempre la mateixa IP** durant la resta del curs, perquè les unitats 6 i 7 continuen sobre aquest mateix laboratori:
+
+| Equip | IP | On es configura |
+| --- | --- | --- |
+| Porta d'enllaç (la crea VirtualBox) | `10.0.2.1` | En crear la Xarxa NAT |
+| **DC01**: Windows Server 2025 | `10.0.2.10` | Pràctica 2.1 |
+| **Servidor Linux** | `10.0.2.20` | Pràctica 1.1 (màquina `servidor`). Des de la Unitat 6, la utilitzarà `srv`, amb Ubuntu Server |
+| **client**: Ubuntu d'escriptori | `10.0.2.50` | Pràctica 1.1 |
+| **Windows 11** | `10.0.2.60` | Pràctica 2.2 |
+
+> [!IMPORTANT]
+> En VirtualBox, **NAT** i **Xarxa NAT** són opcions diferents. Amb **NAT**, cada màquina queda aïllada en la seua pròpia xarxa (normalment rep la IP `10.0.2.15`) i no es pot comunicar amb les altres. Tria sempre **Xarxa NAT**.
+
 > [!WARNING]
 > L'edició **Windows 11 Home** no inclou algunes eines que s'utilitzen en aquesta unitat, com *Usuaris i grups locals* (`lusrmgr.msc`) o la *Directiva de seguretat local* (`secpol.msc`). Utilitza una màquina virtual amb l'edició Pro o Education.
 

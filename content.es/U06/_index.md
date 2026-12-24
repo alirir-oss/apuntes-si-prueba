@@ -43,34 +43,51 @@ Las prácticas son **acumulativas**: cada una parte del servidor tal como quedó
 
 ## Entorno de prácticas
 
-Usarás dos máquinas virtuales conectadas a una **Red NAT** nueva, en la que **desactivarás el DHCP de VirtualBox**: el DHCP de la red lo dará tu servidor.
+Sigues en la [red del laboratorio de la Unidad 4]({{< relref "/U04/_index.md#la-red-del-laboratorio" >}}): la **Red NAT** `NatNetwork` (`10.0.2.0/24`). La novedad es que **desactivarás el DHCP de VirtualBox**, porque el DHCP de la red lo dará tu servidor. Trabajarás sobre todo con dos máquinas: **srv** y **cliente**.
 
 ```mermaid
 graph LR
-    INT((Internet)) --- GW["Puerta de enlace de VirtualBox<br/>192.168.100.1"]
-    GW --- SW{{"Red NAT «RedServicios»<br/>192.168.100.0/24<br/>(sin DHCP de VirtualBox)"}}
-    SW --- SRV["srv · Ubuntu Server 26.04<br/>192.168.100.10 (estática)<br/>Kea · AdGuard Home · Nginx · FileBrowser"]
-    SW --- CLI["cliente · Ubuntu 26.04 escritorio<br/>IP por DHCP (.100 – .200)"]
-    SW -.- WIN["(opcional) Windows 11<br/>IP por DHCP"]
+    INT((Internet)) --- GW["Puerta de enlace de VirtualBox<br/>10.0.2.1"]
+    GW --- SW{{"Red NAT «NatNetwork»<br/>10.0.2.0/24<br/>(sin DHCP de VirtualBox)"}}
+    SW --- SRV["srv · Ubuntu Server 26.04<br/>10.0.2.20 (estática)<br/>Kea · AdGuard Home · Nginx · FileBrowser"]
+    SW --- CLI["cliente · Ubuntu 26.04 escritorio<br/>10.0.2.50 (reserva DHCP)"]
+    SW -.- WIN["(opcional) Windows 11<br/>10.0.2.60 (reserva DHCP)"]
+    SW -.- DC["(Unidad 4) DC01 · Windows Server 2025<br/>10.0.2.10 (estática)"]
 ```
 
 | Máquina virtual | Configuración de red | Uso |
 | --- | --- | --- |
-| **srv**: Ubuntu Server 26.04 LTS (2 GB de RAM, 20 GB de disco) | IP **estática** `192.168.100.10/24`, puerta de enlace `192.168.100.1` | Servidor de todos los servicios. Se administra por **SSH** desde el cliente. |
-| **cliente**: Ubuntu 26.04 LTS escritorio | **DHCP** | Probar los servicios: recibir IP, resolver nombres, abrir las webs en el navegador. |
-| *(opcional)* Windows 11 | **DHCP** | Comprobar que los servicios funcionan igual desde otro sistema operativo. |
+| **srv**: Ubuntu Server 26.04 LTS (2 GB de RAM, 20 GB de disco) | IP **estática** `10.0.2.20/24`, puerta de enlace `10.0.2.1` | Servidor de todos los servicios. Se administra por **SSH** desde el cliente. |
+| **cliente**: Ubuntu 26.04 LTS escritorio | **DHCP**. Primero recibirá una IP del rango `.100`–`.200` y, tras crear una reserva en la práctica 2.1, siempre `10.0.2.50` | Probar los servicios: recibir IP, resolver nombres, abrir las webs en el navegador. |
+| *(opcional)* Windows 11 | **DHCP**, con reserva para `10.0.2.60` | Comprobar que los servicios funcionan igual desde otro sistema operativo. |
+| **DC01**: Windows Server 2025 (de la Unidad 4) | IP **estática** `10.0.2.10/24` | No se usa en esta unidad: puedes dejarlo apagado para ahorrar memoria. |
 
-### Crear la Red NAT sin DHCP
+> [!IMPORTANT]
+> **srv** ocupa la IP `10.0.2.20`, la misma que tenía la máquina `servidor` de la práctica de Samba, y la releva como servidor Linux del laboratorio. **No enciendas las dos a la vez**: dos equipos con la misma IP en una red dejan de funcionar bien.
 
-1. En VirtualBox: **Archivo > Herramientas > Administrador de red > Redes NAT > Crear**.
-2. Nombre: `RedServicios`. Prefijo IPv4: `192.168.100.0/24`.
+### Desactivar el DHCP de VirtualBox
+
+1. Apaga todas las máquinas virtuales.
+2. En VirtualBox: **Archivo > Herramientas > Administrador de red > Redes NAT** y selecciona `NatNetwork`. Si no la tienes, pulsa **Crear** y ponle ese nombre y el prefijo IPv4 `10.0.2.0/24`.
 3. **Desmarca «Habilitar DHCP»** y aplica los cambios.
-4. En cada máquina: **Configuración > Red > Adaptador 1 > Conectado a: Red NAT > Nombre: RedServicios**.
+4. En cada máquina, comprueba **Configuración > Red > Adaptador 1 > Conectado a: Red NAT > Nombre: NatNetwork**.
 
 Desde la terminal del anfitrión se consigue lo mismo con:
 
 ```bash
-VBoxManage natnetwork add --netname RedServicios --network "192.168.100.0/24" --enable --dhcp off
+# Si la red ya existe
+VBoxManage natnetwork modify --netname NatNetwork --dhcp off
+# Si no existe
+VBoxManage natnetwork add --netname NatNetwork --network "10.0.2.0/24" --enable --dhcp off
+```
+
+### Poner el cliente en DHCP
+
+En la Unidad 4 el **cliente** tenía la IP fija `10.0.2.50`. Para que se la pida a tu servidor, devuélvelo a la configuración automática y **apágalo** hasta que la práctica 2.1 te indique que lo arranques:
+
+```bash
+CONEXION=$(nmcli -g GENERAL.CONNECTION device show enp0s3)
+sudo nmcli connection modify "$CONEXION" ipv4.method auto ipv4.gateway "" ipv4.addresses "" ipv4.dns ""
 ```
 
 > [!CAUTION]
@@ -88,7 +105,7 @@ sudo systemctl enable --now ssh                       # Lo arranca y lo deja act
 Desde el cliente (cambia `alumno` por tu usuario del servidor):
 
 ```bash
-ssh alumno@192.168.100.10
+ssh alumno@10.0.2.20
 ```
 
 ### Puertos que usará el servidor
