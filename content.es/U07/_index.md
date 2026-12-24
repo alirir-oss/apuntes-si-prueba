@@ -29,7 +29,7 @@ Esta unidad trabaja el **RA7** del módulo *Sistemas Informáticos* (0483): **el
 | --- | --- |
 | a) Se ha clasificado software en función de su licencia y propósito. | Apartados 4, 5 y 7 (herramientas de seguridad y wikis libres o propietarias) |
 | b) Se han analizado las necesidades específicas de software asociadas al uso de sistemas informáticos en diferentes entornos productivos. | Apartados 5, 7 y 8 |
-| c) Se han realizado tareas de documentación mediante el uso de herramientas ofimáticas y de trabajo colaborativo. | Apartados 7 y 8 (wiki BookStack e informe de seguridad) |
+| c) Se han realizado tareas de documentación mediante el uso de herramientas ofimáticas y de trabajo colaborativo. | Apartados 7 y 8 (wiki Wiki.js e informe de seguridad) |
 | d) Se han utilizado sistemas de correo y mensajería electrónica. | Apartados 1 (correo electrónico y *phishing*) y 8 (comunicación de incidentes) |
 | e) Se han utilizado los servicios de transferencia de ficheros. | Apartados 2 y 6 (SCP, SFTP y copias remotas) |
 | f) Se han utilizado métodos de búsqueda de documentación técnica mediante el uso de servicios de Internet. | Apartados 1 y 7 (avisos de seguridad, documentación oficial) |
@@ -47,7 +47,7 @@ La unidad dispone de **12 horas**. Hay poca teoría: casi todo son prácticas **
 | [4. Práctica: bloquear ataques con fail2ban]({{< relref "/U07/U07.04-Practica-Fail2ban-CAS.md" >}}) | Bloquear IP que fallan en SSH o que buscan páginas que no existen. | 2 h |
 | [5. Práctica: panel de monitorización de accesos]({{< relref "/U07/U07.05-Practica-Panel-Monitorizacion-CAS.md" >}}) | Ver en el navegador, en tiempo real, quién se conecta y quién está bloqueado. | 2 h |
 | [6. Práctica: actualizaciones y copias de seguridad]({{< relref "/U07/U07.06-Practica-Actualizaciones-Copias-CAS.md" >}}) | Actualizaciones automáticas y copias cifradas con restic. | 1,5 h |
-| [7. Práctica: documentar el servidor con BookStack]({{< relref "/U07/U07.07-Practica-BookStack-CAS.md" >}}) | Montar una wiki tipo Confluence y documentar el servidor. | 2 h |
+| [7. Práctica: documentar el servidor con Wiki.js]({{< relref "/U07/U07.07-Practica-WikiJS-CAS.md" >}}) | Montar una wiki tipo Confluence y documentar el servidor. | 2 h |
 | [8. Buenas prácticas e informe de seguridad]({{< relref "/U07/U07.08-Informe-Seguridad-CAS.md" >}}) | Resumen de buenas prácticas e informe final del servidor. | 0,5 h |
 | [Anexo. Ampliación: auditar el servidor]({{< relref "/U07/U07.09-Anexo-Auditoria-CAS.md" >}}) | Opcional: auditoría con Lynis y análisis de imágenes con Trivy. | — |
 
@@ -63,7 +63,7 @@ graph LR
         NG["Nginx :80<br/>web · nube · panel · docs"]
         AG["AdGuard Home :53"]
         GA["GoAccess<br/>panel de accesos"]
-        BS["BookStack + MariaDB"]
+        BS["Wiki.js + PostgreSQL"]
     end
 ```
 
@@ -79,4 +79,4 @@ Al acabar la unidad, el servidor tendrá estos puertos accesibles **desde la red
 | 67/UDP | DHCP (Kea) | Red local |
 | 80/TCP | Nginx: `web`, `nube`, `panel` y `docs` | Red local |
 | 3000/TCP | Panel de AdGuard Home | **Solo** `127.0.0.1` (a través de un túnel SSH) |
-| 7890, 8081 y 6875/TCP | GoAccess, FileBrowser y BookStack | **Solo** `127.0.0.1` (a través de Nginx) |
+| 7890, 8081 y 3001/TCP | GoAccess, FileBrowser y Wiki.js | **Solo** `127.0.0.1` (a través de Nginx) |
